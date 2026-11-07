@@ -1,0 +1,310 @@
+---
+import { sectionHref } from '../data/navigation';
+
+const contactHref = sectionHref('contact');
+
+const benefits = [
+	{
+		title: 'Être trouvé',
+		description: 'Faciliter la découverte de votre entreprise sur les moteurs de recherche, au moment où l’on cherche vos services.',
+		icon: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/>',
+	},
+	{
+		title: 'Inspirer confiance',
+		description: 'Présenter clairement vos services, tarifs, photos, horaires et coordonnées.',
+		icon: '<path d="m12 3 7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
+	},
+	{
+		title: 'Gagner du temps',
+		description: 'Réduire certaines demandes répétitives, en rendant les réponses accessibles en ligne.',
+		icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+	},
+	{
+		title: 'Simplifier les réservations',
+		description: 'Permettre à vos clients de réserver sans appeler, lorsqu’un système de réservation est intégré.',
+		icon: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
+	},
+];
+
+/*
+ * N'ajouter une statistique que si elle provient d'une source primaire vérifiable :
+ * valeur, population, année et lien obligatoires. Sans statistique, le bloc n'est pas affiché.
+ * Valeurs relevées le 6 novembre 2026 via l'API Eurostat (mise à jour des données : 17 avril 2026).
+ */
+const statsSource = 'Eurostat, enquête sur l’utilisation des TIC par les ménages et les particuliers';
+const stats = [
+	{
+		value: '96 %',
+		label: 'ont utilisé internet au cours des 3 derniers mois',
+		population: 'Personnes de 16 à 74 ans, Belgique',
+		year: 2025,
+		url: 'https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ifp_iu/default/table?lang=fr',
+	},
+	{
+		value: '79 %',
+		label: 'ont cherché en ligne des informations sur des biens ou des services au cours des 3 derniers mois',
+		population: 'Personnes de 16 à 74 ans, Belgique',
+		year: 2025,
+		url: 'https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/default/table?lang=fr',
+	},
+	{
+		value: '79 %',
+		label: 'ont commandé des biens ou des services en ligne au cours des 12 derniers mois',
+		population: 'Personnes de 16 à 74 ans, Belgique',
+		year: 2025,
+		url: 'https://ec.europa.eu/eurostat/databrowser/view/isoc_ec_ib20/default/table?lang=fr',
+	},
+];
+
+// Hypothèses du simulateur : modifier ici les bornes et les valeurs initiales.
+const workingDays = 22;
+const parameters = [
+	{ name: 'requests', label: 'Demandes répétitives par jour', hint: 'Horaires, tarifs, disponibilités…', min: 1, max: 30, step: 1, value: 8, unit: '' },
+	{ name: 'minutes', label: 'Durée moyenne par demande', hint: 'Appel, message ou réponse au comptoir', min: 1, max: 10, step: 1, value: 3, unit: 'min' },
+	{ name: 'share', label: 'Part des demandes potentiellement évitées', hint: 'Grâce aux informations disponibles en ligne', min: 0, max: 100, step: 5, value: 50, unit: '%' },
+];
+
+const formatValue = (value: number, unit: string) => (unit ? `${value} ${unit}` : String(value));
+const fill = (value: number, min: number, max: number) => `--fill: ${((value - min) / (max - min)) * 100}%`;
+const hoursFormat = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 });
+const [requests, minutes, share] = parameters.map(({ value }) => value);
+const minutesPerDay = (requests * minutes * share) / 100;
+const hoursPerMonth = (minutesPerDay * workingDays) / 60;
+
+const examples = [
+	{
+		trade: 'Restaurant',
+		icon: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1.5-3 4-3 7v3h3"/>',
+		items: ['Carte digitale consultable 24 h/24', 'Horaires et accès toujours à jour', 'Réservations en ligne', 'Commandes en ligne, si l’activité s’y prête'],
+	},
+	{
+		trade: 'Coiffeur',
+		icon: '<circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M8.2 15 18 4M15.8 15 6 4"/>',
+		items: ['Prestations et tarifs présentés clairement', 'Réservation en ligne', 'Galerie des réalisations'],
+	},
+	{
+		trade: 'Artisan',
+		icon: '<path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.5-7.5Z"/><path d="m4 20 5-5"/>',
+		items: ['Portfolio de réalisations', 'Demande de devis simplifiée', 'Zone d’intervention clairement indiquée'],
+	},
+];
+---
+
+<!-- Pas de marge haute : l'espacement du bas de la section précédente suffit. -->
+<section id="pourquoi" aria-labelledby="pourquoi-title" class="mx-auto w-full max-w-7xl scroll-mt-16 px-6 pb-20 md:scroll-mt-20 md:px-10 md:pb-28 lg:pb-32">
+	<p data-reveal class="flex items-center gap-4 text-xs font-medium tracking-[0.2em] uppercase">
+		<span class="h-px w-8 shrink-0 bg-accent" aria-hidden="true"></span>
+		Pourquoi passer au digital&nbsp;?
+	</p>
+
+	<div data-reveal class="mt-8 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-8">
+		<h2 id="pourquoi-title" class="font-serif text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.1] tracking-tight text-balance lg:col-span-7">
+			Vos futurs clients vous cherchent déjà en ligne.
+		</h2>
+		<p class="mt-6 max-w-xl text-lg leading-relaxed text-ink/80 lg:col-span-5 lg:mt-0">
+			Un site professionnel ne sert pas seulement à être visible. Il peut aussi vous faire gagner du temps, rassurer vos clients et simplifier votre quotidien.
+		</p>
+	</div>
+
+	<ul class="mt-14 grid gap-4 sm:grid-cols-2 md:mt-20 md:gap-5 lg:grid-cols-4">
+		{benefits.map(({ title, description, icon }, index) => (
+			<li data-reveal class="flex flex-col rounded-2xl border border-ink/15 bg-white/40 p-7 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5">
+				<div class="flex items-center justify-between">
+					<svg class="size-8 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icon} />
+					<span class="font-serif text-lg text-ink/40" aria-hidden="true">0{index + 1}</span>
+				</div>
+				<h3 class="mt-8 font-serif text-2xl leading-tight">{title}</h3>
+				<p class="mt-3 leading-relaxed text-ink/80">{description}</p>
+			</li>
+		))}
+	</ul>
+
+	{stats.length > 0 && (
+		<div class="mt-20 md:mt-28">
+			<h3 data-reveal class="font-serif text-3xl leading-tight md:text-4xl">Quelques repères</h3>
+			<ul class="mt-8 grid border-t border-ink/15 md:grid-cols-3">
+				{stats.map(({ value, label, population, year, url }) => (
+					<li data-reveal class="flex flex-col border-b border-ink/15 py-8 md:border-b-0 md:py-10 md:pr-8 md:not-first:border-l md:not-first:pl-8">
+						<p class="font-serif text-6xl leading-none">{value}</p>
+						<p class="mt-4 leading-relaxed">{label}</p>
+						<p class="mt-auto pt-6 text-sm text-ink/80">
+							{population}, {year}.
+							<a class="mt-1 inline-flex items-center gap-1 py-1 underline decoration-accent underline-offset-4" href={url} target="_blank" rel="noopener noreferrer">
+								Source : Eurostat<span class="sr-only"> (nouvel onglet)</span>
+								<svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+							</a>
+						</p>
+					</li>
+				))}
+			</ul>
+			<p data-reveal class="mt-6 max-w-3xl text-sm leading-relaxed text-ink/80">{statsSource}, données {stats[0].year}. Ces chiffres décrivent les usages de la population belge, pas les résultats d’un site en particulier.</p>
+		</div>
+	)}
+
+	<div id="simulateur" data-reveal class="mt-20 rounded-3xl border border-ink/15 bg-white/50 p-6 sm:p-8 md:mt-28 lg:grid lg:grid-cols-12 lg:gap-x-10 lg:p-12">
+		<div class="lg:col-span-7">
+			<h3 class="font-serif text-3xl leading-tight md:text-4xl">Combien de temps pourriez-vous gagner&nbsp;?</h3>
+			<p class="mt-4 max-w-xl leading-relaxed text-ink/80">
+				Ajustez ces hypothèses selon votre activité. Elles sont indicatives et modifiables.
+			</p>
+
+			<div class="mt-10 space-y-9">
+				{parameters.map(({ name, label, hint, min, max, step, value, unit }) => (
+					<div>
+						<div class="flex items-baseline justify-between gap-4">
+							<label for={`sim-${name}`} class="font-medium">{label}</label>
+							<output id={`sim-${name}-value`} for={`sim-${name}`} class="shrink-0 font-serif text-2xl leading-none">{formatValue(value, unit)}</output>
+						</div>
+						<p id={`sim-${name}-hint`} class="mt-1 text-sm text-ink/80">{hint}</p>
+						<input
+							id={`sim-${name}`}
+							name={name}
+							type="range"
+							min={min}
+							max={max}
+							step={step}
+							value={value}
+							data-unit={unit}
+							aria-describedby={`sim-${name}-hint`}
+							aria-valuetext={formatValue(value, unit)}
+							style={fill(value, min, max)}
+							class="range mt-3"
+						/>
+						<div class="flex justify-between text-xs text-ink/70" aria-hidden="true">
+							<span>{formatValue(min, unit)}</span>
+							<span>{formatValue(max, unit)}</span>
+						</div>
+					</div>
+				))}
+			</div>
+		</div>
+
+		<div class="mt-10 rounded-2xl bg-ink p-7 text-cream sm:p-9 lg:col-span-5 lg:mt-0 lg:self-start">
+			<p class="text-xs font-medium tracking-[0.2em] uppercase">Estimation indicative</p>
+			<p class="mt-6" aria-live="polite" aria-atomic="true">
+				<span class="block text-cream/80">Temps potentiellement économisé</span>
+				<span class="mt-2 block font-serif text-[clamp(3.5rem,8vw,5.5rem)] leading-none">
+					<span id="sim-hours">{hoursFormat.format(hoursPerMonth)}</span>&nbsp;h
+				</span>
+				<span class="mt-2 block text-cream/80">par mois, soit environ <span id="sim-daily">{hoursFormat.format(minutesPerDay)}</span>&nbsp;min par jour ouvrable</span>
+			</p>
+
+			<div class="mt-10 border-t border-cream/20 pt-6 text-sm leading-relaxed text-cream/80">
+				<p>
+					Calcul : demandes par jour × minutes par demande × part évitée × {workingDays} jours ouvrables, divisé par 60.
+				</p>
+				<p class="mt-3">
+					Il s’agit d’une simulation, pas d’une économie garantie. Le résultat dépend de votre activité, des informations publiées sur le site et de la façon dont vos clients l’utilisent.
+				</p>
+			</div>
+		</div>
+	</div>
+
+	<div class="mt-20 md:mt-28">
+		<div data-reveal class="lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-8">
+			<h3 class="font-serif text-3xl leading-tight md:text-4xl lg:col-span-7">Concrètement, selon votre métier</h3>
+			<p class="mt-4 max-w-xl leading-relaxed text-ink/80 lg:col-span-5 lg:mt-0">Des exemples de fonctionnalités possibles, à adapter à chaque activité et à chaque devis.</p>
+		</div>
+
+		<ul class="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
+			{examples.map(({ trade, icon, items }, index) => (
+				<li data-reveal class="rounded-2xl border border-ink/15 bg-white/40 p-7 lg:p-8">
+					<div class="flex items-center gap-4">
+						<svg class="size-8 shrink-0 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icon} />
+						<h4 class="font-serif text-2xl leading-tight">{trade}</h4>
+					</div>
+					<ul class="mt-6 space-y-3 border-t border-ink/15 pt-6 leading-snug text-ink/80">
+						{items.map((item) => (
+							<li class="flex gap-3">
+								<span class="mt-[0.6em] h-px w-3 shrink-0 bg-accent" aria-hidden="true"></span>
+								{item}
+							</li>
+						))}
+					</ul>
+				</li>
+			))}
+		</ul>
+	</div>
+
+	{contactHref && (
+		<div data-reveal class="mt-14 flex flex-col items-start gap-6 border-t border-ink/15 pt-10 md:mt-20 md:flex-row md:items-center md:justify-between">
+			<p class="max-w-xl text-lg leading-relaxed text-ink/80">Chaque activité est différente. Parlons de la vôtre pour voir ce qu’un site peut réellement lui apporter.</p>
+			<a class="btn btn-primary shrink-0" href={contactHref}>Parlons de votre projet</a>
+		</div>
+	)}
+</section>
+
+<style>
+	/* Curseur aux couleurs du site. --fill (position en %) est mis à jour par le script. */
+	.range {
+		width: 100%;
+		height: 2.75rem;
+		background: transparent;
+		cursor: pointer;
+		appearance: none;
+	}
+
+	.range::-webkit-slider-runnable-track {
+		height: 0.375rem;
+		border-radius: 1rem;
+		background: linear-gradient(to right, var(--color-accent) var(--fill), rgb(36 36 36 / 0.15) var(--fill));
+	}
+
+	.range::-moz-range-track {
+		height: 0.375rem;
+		border-radius: 1rem;
+		background: linear-gradient(to right, var(--color-accent) var(--fill), rgb(36 36 36 / 0.15) var(--fill));
+	}
+
+	.range::-webkit-slider-thumb {
+		width: 1.5rem;
+		height: 1.5rem;
+		margin-top: -0.5625rem;
+		border: 2px solid var(--color-ink);
+		border-radius: 50%;
+		background: var(--color-cream);
+		appearance: none;
+	}
+
+	.range::-moz-range-thumb {
+		width: 1.25rem;
+		height: 1.25rem;
+		border: 2px solid var(--color-ink);
+		border-radius: 50%;
+		background: var(--color-cream);
+	}
+</style>
+
+<script>
+	const simulator = document.querySelector<HTMLElement>('#simulateur');
+	const hours = document.querySelector<HTMLElement>('#sim-hours');
+	const daily = document.querySelector<HTMLElement>('#sim-daily');
+
+	if (simulator && hours && daily) {
+		const WORKING_DAYS = 22;
+		const format = new Intl.NumberFormat('fr-BE', { maximumFractionDigits: 1 });
+		const inputs = [...simulator.querySelectorAll<HTMLInputElement>('input[type="range"]')];
+		const value = (name: string) => Number(inputs.find((input) => input.name === name)?.value ?? 0);
+
+		const update = () => {
+			inputs.forEach((input) => {
+				const text = input.dataset.unit ? `${input.value} ${input.dataset.unit}` : input.value;
+				input.setAttribute('aria-valuetext', text);
+				const [min, max] = [Number(input.min), Number(input.max)];
+				input.style.setProperty('--fill', `${((Number(input.value) - min) / (max - min)) * 100}%`);
+				const output = simulator.querySelector<HTMLOutputElement>(`#${input.id}-value`);
+				if (output) output.value = text;
+			});
+
+			const minutesPerDay = (value('requests') * value('minutes') * value('share')) / 100;
+			const perMonth = (minutesPerDay * WORKING_DAYS) / 60;
+			// Une valeur faible mais non nulle ne doit pas s'afficher « 0 ».
+			hours.textContent = perMonth > 0 && perMonth < 0.05 ? '< 0,1' : format.format(perMonth);
+			daily.textContent = format.format(minutesPerDay);
+		};
+
+		inputs.forEach((input) => input.addEventListener('input', update));
+		// Rétablit l'affichage si le navigateur a conservé des valeurs modifiées (retour arrière).
+		update();
+	}
+</script>

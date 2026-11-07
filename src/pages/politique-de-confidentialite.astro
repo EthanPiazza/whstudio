@@ -1,0 +1,419 @@
+---
+/*
+ * ATTENTION : CONTENU À VÉRIFIER AVANT PUBLICATION.
+ * Ce texte est une base de travail et non un avis juridique. Il ne garantit pas la
+ * conformité au RGPD et doit être validé avant toute mise en ligne publique.
+ *
+ * Pour modifier la page :
+ * - compléter un champ : ajouter `value: '…'` à côté de son `label`.
+ *   Un champ sans `value` affiche « À compléter avant publication ».
+ * - changer le statut d'un traitement : modifier `statut` sur le bloc concerné
+ *   ('constate', 'prevu' ou 'aConfirmer').
+ * - après tout ajout (formulaire, Google, mesure d'audience, hébergeur) : refaire la
+ *   vérification du site, mettre à jour les blocs concernés et `dateVerification`.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Politique de confidentialité — WH Studio';
+const description = 'Politique de confidentialité du site WH Studio : données concernées, finalités, destinataires, durées de conservation et droits des personnes.';
+
+// Date du dernier contrôle du code du site, à actualiser à chaque nouvelle vérification.
+const dateVerification = '5 novembre 2026';
+
+const statuts = {
+	constate: { label: 'Constaté dans le code', definition: 'vérifié dans le code actuel du site.', classes: 'border-ink bg-ink text-cream' },
+	prevu: { label: 'Prévu, non actif', definition: 'envisagé, mais pas encore en service sur ce site.', classes: 'border-ink/40 text-ink' },
+	aConfirmer: { label: 'À confirmer', definition: 'dépend d’un choix ou d’un prestataire qui n’est pas encore arrêté.', classes: 'border-dashed border-accent text-ink' },
+};
+
+type Bloc = {
+	statut?: keyof typeof statuts;
+	heading?: string;
+	paragraphs?: string[];
+	items?: string[];
+	fields?: { label: string; value?: string }[];
+};
+
+type Rubrique = { id: string; title: string; blocs: Bloc[] };
+
+const rubriques: Rubrique[] = [
+	{
+		id: 'responsable',
+		title: 'Introduction et responsable du traitement',
+		blocs: [
+			{
+				paragraphs: [
+					'Cette politique explique comment des données personnelles sont ou pourraient être traitées dans le cadre du site de WH Studio, un projet de studio digital indépendant en Wallonie (Belgique), en cours de préparation. Elle s’inspire des principes du Règlement général sur la protection des données (RGPD).',
+					'Le responsable du traitement est la personne ou l’entité qui décide pourquoi et comment les données sont traitées. Son identité sera précisée ci-dessous dès que le statut juridique de WH Studio sera confirmé.',
+				],
+				fields: [
+					{ label: 'Nom commercial', value: 'WH Studio' },
+					{ label: 'Nom ou dénomination du responsable' },
+					{ label: 'Statut ou forme juridique' },
+					{ label: 'Numéro d’entreprise (BCE)' },
+					{ label: 'Adresse' },
+					{ label: 'E-mail pour les questions de confidentialité' },
+					{ label: 'Délégué à la protection des données, s’il en est désigné un' },
+				],
+			},
+		],
+	},
+	{
+		id: 'donnees',
+		title: 'Données personnelles collectées',
+		blocs: [
+			{
+				statut: 'constate',
+				heading: 'Par le code du site',
+				paragraphs: ['Le site ne comporte actuellement ni formulaire, ni compte utilisateur, ni script de mesure d’audience. Son code ne collecte donc aucune donnée saisie par les visiteurs.'],
+			},
+			{
+				statut: 'aConfirmer',
+				heading: 'Données techniques de connexion',
+				paragraphs: ['Une fois le site en ligne, son hébergeur pourrait enregistrer des journaux techniques, par exemple l’adresse IP, la date et l’heure de la requête, la page demandée et le type de navigateur. Leur existence et leur contenu seront à confirmer lorsque l’hébergeur sera choisi.'],
+			},
+			{
+				statut: 'prevu',
+				heading: 'Données des futures demandes',
+				paragraphs: ['Si un formulaire de contact ou une réservation d’appel sont mis en service, les données suivantes pourraient être demandées. La liste définitive sera arrêtée à ce moment-là :'],
+				items: [
+					'nom et prénom ;',
+					'adresse e-mail et, éventuellement, numéro de téléphone ;',
+					'nom de l’entreprise ou de l’organisation, le cas échéant ;',
+					'description du projet et contenu du message ;',
+					'date et heure de l’appel réservé.',
+				],
+			},
+		],
+	},
+	{
+		id: 'finalites',
+		title: 'Finalités et bases juridiques des traitements',
+		blocs: [
+			{
+				paragraphs: [
+					'Aucune finalité ci-dessous ne correspond à une collecte réalisée par le code actuel du site. Les bases juridiques indiquées sont des hypothèses de travail, à valider pour chaque traitement réellement mis en place. Aucun consentement n’a été recueilli à ce jour via ce site.',
+				],
+			},
+			{
+				statut: 'aConfirmer',
+				heading: 'Fonctionnement et sécurité du site',
+				fields: [
+					{ label: 'Finalité', value: 'Afficher le site et en assurer la sécurité, via les journaux techniques éventuels de l’hébergeur.' },
+					{ label: 'Base juridique envisagée', value: 'Intérêt légitime (article 6.1.f du RGPD), à valider.' },
+				],
+			},
+			{
+				statut: 'prevu',
+				heading: 'Réponse aux demandes de contact et de devis',
+				fields: [
+					{ label: 'Finalité', value: 'Répondre à une demande et préparer un éventuel devis.' },
+					{ label: 'Base juridique envisagée', value: 'Mesures précontractuelles prises à la demande de la personne (article 6.1.b du RGPD) ou intérêt légitime (article 6.1.f), à valider.' },
+				],
+			},
+			{
+				statut: 'prevu',
+				heading: 'Réservation d’appels',
+				fields: [
+					{ label: 'Finalité', value: 'Planifier et tenir un appel demandé par la personne.' },
+					{ label: 'Base juridique envisagée', value: 'Mesures précontractuelles (article 6.1.b du RGPD), à valider.' },
+				],
+			},
+			{
+				statut: 'prevu',
+				heading: 'Exécution des prestations et obligations légales',
+				fields: [
+					{ label: 'Finalité', value: 'Gérer une prestation convenue et respecter les obligations comptables et fiscales qui en découlent.' },
+					{ label: 'Base juridique envisagée', value: 'Exécution du contrat (article 6.1.b du RGPD) et obligation légale (article 6.1.c), à valider.' },
+				],
+			},
+			{
+				statut: 'prevu',
+				heading: 'Mesure d’audience',
+				fields: [
+					{ label: 'Finalité', value: 'Comprendre la fréquentation du site, uniquement si un outil est ajouté.' },
+					{ label: 'Base juridique envisagée', value: 'À déterminer selon l’outil retenu ; le consentement peut être requis.' },
+				],
+			},
+		],
+	},
+	{
+		id: 'formulaire',
+		title: 'Formulaire de contact et demandes de devis',
+		blocs: [
+			{
+				statut: 'constate',
+				paragraphs: ['Aucun formulaire n’est présent sur le site à ce jour. Les boutons « Parlons de votre projet » et « Demander un devis » n’envoient aucune donnée.'],
+			},
+			{
+				statut: 'prevu',
+				paragraphs: ['Lorsqu’un formulaire sera en service, cette rubrique précisera les informations suivantes :'],
+				fields: [
+					{ label: 'Champs obligatoires et facultatifs' },
+					{ label: 'Conséquence d’un champ non rempli' },
+					{ label: 'Outil de réception des messages' },
+					{ label: 'Personnes ayant accès aux demandes' },
+				],
+			},
+		],
+	},
+	{
+		id: 'google',
+		title: 'Réservation d’appels et services Google',
+		blocs: [
+			{
+				statut: 'constate',
+				paragraphs: [
+					'Aucune réservation en ligne ni aucun service Google Calendar n’est intégré au site à ce jour, et le site ne charge aucun script Google.',
+					'Les polices de caractères proviennent de Google Fonts, mais elles sont téléchargées lors de la construction du site, puis servies par le site lui-même. Le code actuel ne fait donc pas appel aux serveurs de Google pour les afficher.',
+				],
+			},
+			{
+				statut: 'prevu',
+				paragraphs: ['Si une réservation d’appel via Google Calendar est mise en service, cette rubrique sera complétée avant son activation :'],
+				fields: [
+					{ label: 'Service utilisé et mode d’intégration' },
+					{ label: 'Société fournissant le service' },
+					{ label: 'Rôle de cette société dans le traitement' },
+					{ label: 'Données transmises' },
+					{ label: 'Cookies ou traceurs déposés' },
+					{ label: 'Lien vers la politique du fournisseur' },
+				],
+			},
+		],
+	},
+	{
+		id: 'destinataires',
+		title: 'Prestataires et destinataires des données',
+		blocs: [
+			{
+				statut: 'aConfirmer',
+				paragraphs: ['Aucun prestataire n’est encore confirmé. Seuls ceux qui seront réellement utilisés resteront dans cette liste.'],
+				fields: [
+					{ label: 'Hébergeur du site' },
+					{ label: 'Service de messagerie' },
+					{ label: 'Service de formulaire' },
+					{ label: 'Service de réservation d’appels' },
+					{ label: 'Outil de mesure d’audience, s’il y en a un' },
+					{ label: 'Comptabilité et autres prestataires' },
+				],
+			},
+			{
+				paragraphs: ['Des données peuvent aussi être communiquées à une autorité lorsque la loi l’impose.'],
+			},
+		],
+	},
+	{
+		id: 'transferts',
+		title: 'Transferts éventuels de données hors Espace économique européen',
+		blocs: [
+			{
+				statut: 'aConfirmer',
+				paragraphs: [
+					'Le code actuel du site n’envoie aucune donnée vers un service tiers. Un transfert hors de l’Espace économique européen ne peut toutefois être ni confirmé ni exclu tant que les prestataires, dont l’hébergeur, ne sont pas choisis.',
+					'Si un transfert a lieu, cette rubrique indiquera le pays concerné et la garantie applicable, par exemple une décision d’adéquation de la Commission européenne ou des clauses contractuelles types.',
+				],
+				fields: [
+					{ label: 'Prestataires et pays concernés' },
+					{ label: 'Garanties appliquées' },
+				],
+			},
+		],
+	},
+	{
+		id: 'conservation',
+		title: 'Durées de conservation',
+		blocs: [
+			{
+				statut: 'aConfirmer',
+				paragraphs: ['Les données ne doivent pas être conservées plus longtemps que nécessaire. Aucune durée n’a encore été fixée : chacune sera déterminée selon les traitements réellement mis en place et les obligations légales applicables.'],
+				fields: [
+					{ label: 'Journaux techniques de l’hébergeur' },
+					{ label: 'Demandes de contact et de devis sans suite' },
+					{ label: 'Réservations d’appels' },
+					{ label: 'Dossiers clients et pièces comptables' },
+					{ label: 'Données de mesure d’audience' },
+				],
+			},
+		],
+	},
+	{
+		id: 'securite',
+		title: 'Sécurité des données',
+		blocs: [
+			{
+				statut: 'constate',
+				paragraphs: ['Le site est actuellement composé de pages statiques, sans compte utilisateur ni formulaire, ce qui limite les données qu’il traite. Aucun système n’offre toutefois une sécurité absolue.'],
+			},
+			{
+				statut: 'aConfirmer',
+				paragraphs: ['Les mesures suivantes dépendent de l’hébergement et des outils retenus. Elles ne seront indiquées qu’une fois réellement en place.'],
+				fields: [
+					{ label: 'Connexion chiffrée (HTTPS) en production' },
+					{ label: 'Protection des comptes et des accès' },
+					{ label: 'Sauvegardes' },
+					{ label: 'Procédure en cas de violation de données' },
+				],
+			},
+		],
+	},
+	{
+		id: 'droits',
+		title: 'Droits des personnes concernées et modalités d’exercice',
+		blocs: [
+			{
+				paragraphs: ['Dans les conditions prévues par le RGPD, vous disposez des droits suivants sur vos données personnelles :'],
+				items: [
+					'droit d’accès et d’obtention d’une copie ;',
+					'droit de rectification ;',
+					'droit à l’effacement ;',
+					'droit à la limitation du traitement ;',
+					'droit à la portabilité ;',
+					'droit d’opposition, notamment à un traitement fondé sur l’intérêt légitime ;',
+					'droit de retirer à tout moment un consentement donné, sans remettre en cause les traitements déjà effectués ;',
+					'droit de ne pas faire l’objet d’une décision entièrement automatisée produisant des effets importants. Aucune décision de ce type n’est constatée dans le code actuel du site.',
+				],
+			},
+			{
+				paragraphs: [
+					'Une réponse doit en principe vous être apportée dans un délai d’un mois à compter de la réception de la demande. Ce délai peut être prolongé de deux mois si la demande est complexe ou si les demandes sont nombreuses ; cette prolongation vous serait alors annoncée dans le premier mois. En cas de doute raisonnable sur votre identité, des informations complémentaires peuvent vous être demandées.',
+				],
+				fields: [{ label: 'Contact pour exercer vos droits' }],
+			},
+		],
+	},
+	{
+		id: 'reclamation',
+		title: 'Droit de réclamation auprès de l’Autorité de protection des données',
+		blocs: [
+			{
+				paragraphs: [
+					'Si vous estimez que le traitement de vos données ne respecte pas la réglementation, vous pouvez introduire une plainte auprès de l’Autorité de protection des données (APD), l’autorité de contrôle belge. Pour une question relative à l’exercice de vos droits, l’APD demande de contacter d’abord le responsable du traitement.',
+				],
+				fields: [
+					{ label: 'Site officiel', value: 'www.autoriteprotectiondonnees.be' },
+					{ label: 'Adresse', value: 'Rue de la Presse 35, 1000 Bruxelles' },
+					{ label: 'E-mail', value: 'contact@apd-gba.be' },
+					{ label: 'Téléphone', value: '+32 (0)2 274 48 00' },
+				],
+			},
+		],
+	},
+	{
+		id: 'cookies',
+		title: 'Cookies, stockage local et outils de mesure d’audience',
+		blocs: [
+			{
+				statut: 'constate',
+				paragraphs: [`Constat établi à partir du code du site le ${dateVerification}. Il ne couvre pas les éléments que pourrait ajouter un hébergeur et devra être refait sur le site en ligne.`],
+				fields: [
+					{ label: 'Cookies', value: 'Aucun cookie déposé par le code du site.' },
+					{ label: 'Stockage local du navigateur', value: 'Aucune utilisation de localStorage, de sessionStorage ni d’IndexedDB.' },
+					{ label: 'Mesure d’audience', value: 'Aucun outil présent.' },
+					{ label: 'Contenus tiers intégrés', value: 'Aucune vidéo, carte, police ou script chargés depuis un service tiers.' },
+					{ label: 'JavaScript', value: 'Un seul script, pour ouvrir et fermer le menu sur mobile. Il n’enregistre aucune donnée.' },
+				],
+			},
+			{
+				statut: 'aConfirmer',
+				paragraphs: ['Aucun traceur n’étant identifié à ce stade, le site n’affiche pas de bannière de consentement. Si un cookie ou un traceur est ajouté, cette rubrique sera mise à jour et le besoin d’un consentement préalable sera examiné avant son activation.'],
+				fields: [{ label: 'Cookies éventuels liés à l’hébergement' }],
+			},
+		],
+	},
+	{
+		id: 'modifications',
+		title: 'Modifications de la politique et date de mise à jour',
+		blocs: [
+			{
+				paragraphs: ['Cette politique sera adaptée lorsque le site, ses prestataires ou les traitements évolueront, notamment avant l’activation d’un formulaire, d’une réservation d’appel ou d’un outil de mesure d’audience.'],
+				fields: [
+					{ label: 'Dernière vérification du code', value: dateVerification },
+					{ label: 'Date de dernière mise à jour publiée' },
+				],
+			},
+		],
+	},
+];
+---
+
+<BaseLayout title={title} description={description} base="/">
+	<main class="mx-auto w-full max-w-7xl flex-1 px-6 pt-10 pb-20 md:px-10 md:pt-14 md:pb-28">
+		<a class="nav-link inline-block py-2 text-sm" href="/"><span aria-hidden="true">← </span>Retour à l’accueil</a>
+
+		<h1 class="mt-8 font-serif text-[clamp(2.25rem,6vw,5rem)] leading-[1.05] tracking-tight text-balance">Politique de confidentialité</h1>
+		<p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink/80">
+			WH Studio est en cours de préparation. Ce document de travail sera complété et vérifié avant la mise en ligne publique du site ; il ne constitue ni un avis juridique, ni une garantie de conformité.
+		</p>
+
+		<div class="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-x-8">
+			<nav aria-labelledby="sommaire-titre" class="lg:col-span-7">
+				<h2 id="sommaire-titre" class="font-serif text-3xl leading-tight">Sommaire</h2>
+				<ol class="mt-4">
+					{rubriques.map(({ id, title }, index) => (
+						<li class="flex gap-2">
+							<span aria-hidden="true" class="w-7 shrink-0 py-2 text-sm leading-6 text-ink/70">{index + 1}.</span>
+							<a class="nav-link py-2 text-sm leading-6" href={`#${id}`}>{title}</a>
+						</li>
+					))}
+				</ol>
+			</nav>
+
+			<div class="lg:col-span-5">
+				<h2 class="font-serif text-3xl leading-tight">Lire les statuts</h2>
+				<ul class="mt-6 space-y-5">
+					{Object.values(statuts).map(({ label, definition, classes }) => (
+						<li>
+							<span class:list={['inline-block rounded border px-2 py-0.5 text-sm', classes]}>{label}</span>
+							<p class="mt-1.5 text-sm leading-relaxed text-ink/80">{definition}</p>
+						</li>
+					))}
+				</ul>
+			</div>
+		</div>
+
+		<div class="mt-14 md:mt-20">
+			{rubriques.map(({ id, title, blocs }, index) => (
+				<section id={id} class="scroll-mt-4 border-t border-ink/15 py-10 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:py-12">
+					<h2 class="font-serif text-3xl leading-tight text-balance lg:col-span-4">{index + 1}. {title}</h2>
+
+					<div class="mt-6 max-w-3xl space-y-8 lg:col-span-8 lg:mt-0">
+						{blocs.map(({ statut, heading, paragraphs, items, fields }) => (
+							<div>
+								{statut && (
+									<p class="mb-3"><span class:list={['inline-block rounded border px-2 py-0.5 text-sm', statuts[statut].classes]}>{statuts[statut].label}</span></p>
+								)}
+								{heading && <h3 class="mb-3 font-medium">{heading}</h3>}
+
+								{paragraphs?.map((paragraph) => (
+									<p class="mb-4 leading-relaxed text-ink/80 last:mb-0">{paragraph}</p>
+								))}
+
+								{items && (
+									<ul class="mt-4 list-disc space-y-1.5 pl-5 leading-relaxed text-ink/80 marker:text-accent">
+										{items.map((item) => <li>{item}</li>)}
+									</ul>
+								)}
+
+								{fields && (
+									<dl class:list={['divide-y divide-ink/10', { 'mt-6': paragraphs }]}>
+										{fields.map(({ label, value }) => (
+											<div class="flex flex-col items-start gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[14rem_1fr] sm:items-baseline sm:gap-4">
+												<dt class="text-sm font-medium">{label}</dt>
+												<dd class="min-w-0 wrap-break-word">
+													{value ?? (
+														<span class="inline-block rounded border border-dashed border-accent px-2 py-0.5 text-sm">À compléter avant publication</span>
+													)}
+												</dd>
+											</div>
+										))}
+									</dl>
+								)}
+							</div>
+						))}
+					</div>
+				</section>
+			))}
+		</div>
+	</main>
+</BaseLayout>

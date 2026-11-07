@@ -1,17 +1,247 @@
 ---
-import '../styles/global.css';
+import BookingSection from '../components/BookingSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import SitePreviewCarousel from '../components/SitePreviewCarousel.astro';
+import WhyOnlineSection from '../components/WhyOnlineSection.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { sectionHref } from '../data/navigation';
+
+const title = 'WH Studio — Studio web & digital en Belgique';
+const description =
+	'WH Studio accompagne les indépendants et commerces de proximité en Wallonie : création de sites web, photographie, visibilité locale et accompagnement digital.';
+
+const contactHref = sectionHref('contact');
+const servicesHref = sectionHref('services');
+const expertises = ['Création web', 'Visibilité locale', 'Photographie', 'Maintenance'];
+
+const services = [
+	{
+		title: 'Création de sites web',
+		description: 'Sites vitrines modernes, rapides et adaptés aux smartphones.',
+		icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/>',
+	},
+	{
+		title: 'Référencement local',
+		description: 'Optimisation SEO et amélioration de la visibilité sur Google.',
+		icon: '<path d="M12 21s7-6.1 7-11.5a7 7 0 0 0-14 0C5 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+	},
+	{
+		title: 'Photographie',
+		description: 'Visuels de qualité pour présenter les produits, les locaux et les équipes.',
+		icon: '<path d="M4 8h3l1.5-2.5h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/>',
+	},
+	{
+		title: 'Prises de vue par drone',
+		description: 'Images aériennes pour valoriser une activité, sous réserve des autorisations nécessaires.',
+		icon: '<rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="m9.5 9.5-3-3M14.5 9.5l3-3M9.5 14.5l-3 3M14.5 14.5l3 3"/><circle cx="5" cy="5" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/>',
+	},
+	{
+		title: 'Solutions QR Code',
+		description: 'Menus numériques, accès rapides aux informations et supports connectés.',
+		icon: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2.5v2.5M20 14v.01M14 20h.01M20 17.5V20h-2.5"/>',
+	},
+	{
+		title: 'Maintenance web',
+		description: 'Suivi technique, mises à jour et accompagnement après la mise en ligne.',
+		icon: '<path d="m12 3 7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5L12 3Z"/><path d="m9 12 2 2 4-4"/>',
+	},
+];
+
+// Prix provisoires, en euros : modifier uniquement la valeur de `price`.
+const offers = [
+	{
+		name: 'Essentiel',
+		price: 590,
+		featured: false,
+		features: ['Site vitrine simple', 'Design responsive', 'Formulaire de contact', 'Optimisation SEO de base'],
+	},
+	{
+		name: 'Business',
+		price: 990,
+		featured: true,
+		features: ['Site vitrine plus complet', 'Plusieurs pages', 'SEO local', 'Intégration de fonctionnalités adaptées au commerce'],
+	},
+	{
+		name: 'Visibilité+',
+		price: 1490,
+		featured: false,
+		features: ['Site complet', 'Accompagnement en visibilité locale', 'Intégration de visuels professionnels selon le devis'],
+	},
+];
+
+// Espaces insécables : le montant et le symbole € ne sont jamais séparés par un retour à la ligne.
+const formatPrice = (price: number) => `${price.toLocaleString('fr-BE').replace(/\s/g, ' ')} €`;
+
+const strengths = [
+	{
+		label: 'Un interlocuteur unique',
+		icon: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5"/>',
+	},
+	{
+		label: 'Des solutions adaptées',
+		icon: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+	},
+	{
+		label: 'Un accompagnement de proximité',
+		icon: '<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-4 3.5V17H6a2 2 0 0 1-2-2Z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/>',
+	},
+];
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title={title} description={description}>
+	<main class="flex flex-1 flex-col">
+		<!-- 6rem : hauteur du header. Le hero continue ainsi d'occuper tout le premier écran. -->
+		<section id="accueil" class="mx-auto flex min-h-[calc(100svh-6rem)] w-full max-w-7xl flex-col px-6 pt-14 pb-8 md:px-10 md:pt-20 lg:pt-24">
+			<p class="flex items-center gap-4 text-xs font-medium tracking-[0.2em] uppercase">
+				<span class="h-px w-8 shrink-0 bg-accent" aria-hidden="true"></span>
+				Studio web &amp; digital · Belgique
+			</p>
+
+			<h1 class="mt-8 font-serif text-[clamp(2.75rem,7.2vw,6.5rem)] leading-[1.05] tracking-tight text-balance">
+				Votre activité mérite d’être <em class="text-accent">remarquée</em>.
+			</h1>
+
+			<div class="mt-12 pb-16 md:mt-16 lg:grid lg:grid-cols-12 lg:pb-20">
+				<div class="lg:col-span-6 lg:col-start-7">
+					<p class="max-w-xl text-lg leading-relaxed text-ink/80">
+						J’aide les indépendants et commerces de proximité à développer leur présence en ligne grâce à des sites web modernes, des visuels professionnels et des solutions digitales adaptées à leurs besoins.
+					</p>
+					<div class="mt-10 flex flex-col gap-3 sm:flex-row">
+						<a class="btn btn-primary" href={contactHref}>Parlons de votre projet</a>
+						<a class="btn btn-secondary" href={servicesHref}>Découvrir mes services</a>
+					</div>
+				</div>
+			</div>
+
+			<p class="mt-auto flex flex-wrap gap-x-3 gap-y-1 border-t border-ink/15 pt-6 text-sm text-ink/80">
+				{expertises.map((item, index) => (
+					<span class="flex gap-3">
+						{index > 0 && <span class="text-accent" aria-hidden="true">·</span>}
+						{item}
+					</span>
+				))}
+			</p>
+		</section>
+
+		<section id="services" aria-labelledby="services-title" class="mx-auto w-full max-w-7xl px-6 py-20 md:px-10 md:py-28 lg:py-32">
+			<p data-reveal class="flex items-center gap-4 text-xs font-medium tracking-[0.2em] uppercase">
+				<span class="h-px w-8 shrink-0 bg-accent" aria-hidden="true"></span>
+				Nos services
+			</p>
+
+			<div data-reveal class="mt-8 lg:grid lg:grid-cols-12 lg:items-end lg:gap-x-8">
+				<h2 id="services-title" class="font-serif text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.1] tracking-tight text-balance lg:col-span-7">
+					Des solutions digitales pour faire grandir votre activité
+				</h2>
+				<p class="mt-6 max-w-xl text-lg leading-relaxed text-ink/80 lg:col-span-5 lg:mt-0">
+					De la création de votre site web à la mise en valeur de votre commerce, WH Studio vous accompagne avec des solutions adaptées à vos besoins.
+				</p>
+			</div>
+
+			<ul class="mt-14 grid gap-4 md:mt-20 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+				{services.map(({ title, description, icon }, index) => (
+					<li data-reveal class="rounded-2xl border border-ink/15 bg-white/40 p-7 hover:border-accent motion-safe:transition motion-safe:duration-200 motion-safe:hover:-translate-y-0.5 lg:p-8">
+						<svg
+							class="size-8 text-accent"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.25"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+							set:html={icon}
+						/>
+						<h3 class="mt-8 font-serif text-2xl leading-tight">{title}</h3>
+						<p class="mt-3 leading-relaxed text-ink/80">{description}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<SitePreviewCarousel />
+		<WhyOnlineSection />
+
+		<!-- Pas de marge haute : l'espacement du bas de la section précédente suffit. -->
+		<section id="offres" aria-labelledby="offres-title" class="mx-auto w-full max-w-7xl scroll-mt-16 px-6 pb-20 md:scroll-mt-20 md:px-10 md:pb-28 lg:pb-32">
+			<h2 id="offres-title" data-reveal class="font-serif text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.1] tracking-tight">
+				Nos offres
+			</h2>
+
+			<ul class="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 md:gap-5 lg:grid-cols-3">
+				{offers.map(({ name, price, featured, features }, index) => (
+					<li data-reveal class:list={[
+						'flex flex-col rounded-2xl border p-7 md:last:col-span-2 lg:p-8 lg:last:col-span-1',
+						featured ? 'border-accent bg-white/70' : 'border-ink/15 bg-white/40',
+					]}>
+						<div class="flex min-h-7 flex-wrap items-center justify-between gap-2">
+							<h3 class="text-sm font-medium tracking-[0.2em] uppercase">{name}</h3>
+							{featured && (
+								<p class="rounded-full border border-accent px-3 py-0.5 text-xs">Offre mise en avant</p>
+							)}
+						</div>
+
+						<p class="mt-8">
+							<span class="block text-sm text-ink/80">À partir de</span>
+							<span class="mt-1 block font-serif text-5xl leading-tight">{formatPrice(price)}</span>
+						</p>
+
+						<ul class="mt-8 mb-10 space-y-3 border-t border-ink/15 pt-6 leading-snug text-ink/80">
+							{features.map((feature) => (
+								<li class="flex gap-3">
+									<span class="mt-[0.6em] h-px w-3 shrink-0 bg-accent" aria-hidden="true"></span>
+									{feature}
+								</li>
+							))}
+						</ul>
+
+						<a class:list={['btn mt-auto w-full', featured ? 'btn-primary' : 'btn-secondary']} href={contactHref}>Demander un devis</a>
+					</li>
+				))}
+			</ul>
+
+			<p class="mt-8 text-sm text-ink/80">Tarifs indicatifs, prestations et conditions à confirmer sur devis.</p>
+		</section>
+
+		<!-- Pas de marge haute : l'espacement du bas de la section Offres suffit. -->
+		<section id="a-propos" aria-labelledby="a-propos-title" class="mx-auto w-full max-w-7xl scroll-mt-16 px-6 pb-20 md:scroll-mt-20 md:px-10 md:pb-28 lg:pb-32">
+			<p data-reveal class="flex items-center gap-4 text-xs font-medium tracking-[0.2em] uppercase">
+				<span class="h-px w-8 shrink-0 bg-accent" aria-hidden="true"></span>
+				À propos de WH Studio
+			</p>
+
+			<div class="mt-8 lg:grid lg:grid-cols-12 lg:gap-x-8">
+				<h2 id="a-propos-title" data-reveal class="font-serif text-[clamp(2.25rem,4.6vw,4rem)] leading-[1.1] tracking-tight text-balance lg:col-span-6">
+					Une présence digitale à la hauteur de votre activité.
+				</h2>
+				<div data-reveal class="mt-8 max-w-xl space-y-6 text-lg leading-relaxed text-ink/80 lg:col-span-6 lg:mt-2">
+					<p>WH Studio accompagne les indépendants, artisans et commerces de proximité dans le développement de leur image et de leur visibilité en ligne.</p>
+					<p>Chaque activité possède son identité, ses objectifs et ses défis. C’est pourquoi WH Studio privilégie une approche personnalisée, avec des solutions digitales pensées pour répondre à des besoins concrets.</p>
+					<p>Création de sites web, référencement local, photographie et accompagnement digital : l’objectif est de valoriser votre savoir-faire et de faciliter votre présence en ligne.</p>
+				</div>
+			</div>
+
+			<ul class="mt-14 grid gap-6 border-t border-ink/15 pt-8 md:mt-20 md:grid-cols-3 md:gap-8 md:pt-10">
+				{strengths.map(({ label, icon }) => (
+					<li data-reveal class="flex items-center gap-4 md:flex-col md:items-start">
+						<svg
+							class="size-8 shrink-0 text-accent"
+							viewBox="0 0 24 24"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="1.25"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+							set:html={icon}
+						/>
+						<span class="font-serif text-2xl leading-tight">{label}</span>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<BookingSection />
+		<ContactSection />
+	</main>
+</BaseLayout>

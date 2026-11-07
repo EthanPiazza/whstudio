@@ -1,0 +1,121 @@
+---
+/*
+ * ATTENTION : CONTENU À VÉRIFIER AVANT PUBLICATION.
+ * Ce texte est une base de travail et non un avis juridique. Il doit être vérifié
+ * au regard des obligations légales belges (notamment le Code de droit économique)
+ * avant toute mise en ligne publique, de préférence par une personne compétente.
+ *
+ * Pour compléter un champ, ajouter `value: '…'` à côté de son `label`.
+ * Un champ sans `value` affiche « À compléter avant publication ».
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Mentions légales — WH Studio';
+const description = 'Mentions légales du site WH Studio, projet de studio digital indépendant basé en Belgique.';
+
+type Rubrique = {
+	title: string;
+	paragraphs?: string[];
+	fields?: { label: string; value?: string }[];
+};
+
+const rubriques: Rubrique[] = [
+	{
+		title: 'Éditeur du site',
+		paragraphs: ['Ce site présente WH Studio, un projet de studio digital indépendant basé en Belgique, en cours de préparation.'],
+		fields: [
+			{ label: 'Nom commercial', value: 'WH Studio' },
+			{ label: 'Nom ou dénomination de l’éditeur' },
+			{ label: 'Responsable de la publication' },
+		],
+	},
+	{
+		title: 'Identification de l’entreprise',
+		paragraphs: ['Le statut juridique et les informations d’immatriculation de WH Studio ne sont pas encore confirmés.'],
+		fields: [
+			{ label: 'Statut ou forme juridique' },
+			{ label: 'Numéro d’entreprise (BCE)' },
+			{ label: 'Numéro de TVA' },
+			{ label: 'Adresse du siège ou de l’établissement' },
+		],
+	},
+	{
+		title: 'Coordonnées de contact',
+		fields: [
+			{ label: 'Adresse postale' },
+			{ label: 'Adresse e-mail' },
+			{ label: 'Téléphone' },
+		],
+	},
+	{
+		title: 'Hébergement',
+		fields: [
+			{ label: 'Nom de l’hébergeur' },
+			{ label: 'Adresse de l’hébergeur' },
+			{ label: 'Contact de l’hébergeur' },
+		],
+	},
+	{
+		title: 'Propriété intellectuelle',
+		paragraphs: [
+			'Les textes, visuels et éléments graphiques de ce site sont protégés par le droit de la propriété intellectuelle. Leur reproduction ou leur réutilisation nécessite l’autorisation préalable du titulaire des droits, sous réserve des exceptions prévues par la loi.',
+			'Les éléments appartenant à des tiers restent la propriété de leurs titulaires respectifs.',
+		],
+		fields: [{ label: 'Titulaire des droits' }],
+	},
+	{
+		title: 'Responsabilité et informations publiées',
+		paragraphs: [
+			'Les informations de ce site présentent les activités de WH Studio à titre général. Les tarifs affichés sont indicatifs ; les prestations et les conditions sont à confirmer sur devis.',
+			'Si vous constatez une erreur ou une information dépassée, vous pouvez la signaler via les coordonnées indiquées ci-dessus.',
+			'Les présentes mentions ne limitent ni les droits dont vous disposez, ni les responsabilités prévues par la loi.',
+		],
+	},
+	{
+		title: 'Liens vers des sites tiers',
+		paragraphs: [
+			'Ce site ne contient actuellement aucun lien vers un site tiers. Si de tels liens sont ajoutés, les sites concernés resteront édités par des tiers et soumis à leurs propres conditions.',
+		],
+	},
+];
+---
+
+<BaseLayout title={title} description={description} base="/">
+	<main class="mx-auto w-full max-w-7xl flex-1 px-6 pt-10 pb-20 md:px-10 md:pt-14 md:pb-28">
+		<a class="nav-link inline-block py-2 text-sm" href="/"><span aria-hidden="true">← </span>Retour à l’accueil</a>
+
+		<h1 class="mt-8 font-serif text-[clamp(2.75rem,6vw,5rem)] leading-[1.05] tracking-tight">Mentions légales</h1>
+		<p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink/80">
+			WH Studio est en cours de préparation. Les informations d’identification seront complétées avant la mise en ligne publique du site.
+		</p>
+
+		<div class="mt-14 md:mt-20">
+			{rubriques.map(({ title, paragraphs, fields }) => (
+				<section class="border-t border-ink/15 py-10 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:py-12">
+					<h2 class="font-serif text-3xl leading-tight text-balance lg:col-span-4">{title}</h2>
+
+					<div class="mt-6 max-w-3xl lg:col-span-8 lg:mt-0">
+						{paragraphs?.map((paragraph) => (
+							<p class="mb-4 leading-relaxed text-ink/80 last:mb-0">{paragraph}</p>
+						))}
+
+						{fields && (
+							<dl class:list={['divide-y divide-ink/10', { 'mt-6': paragraphs }]}>
+								{fields.map(({ label, value }) => (
+									<div class="flex flex-col items-start gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[14rem_1fr] sm:items-center sm:gap-4">
+										<dt class="text-sm font-medium">{label}</dt>
+										<dd>
+											{value ?? (
+												<span class="inline-block rounded border border-dashed border-accent px-2 py-0.5 text-sm">À compléter avant publication</span>
+											)}
+										</dd>
+									</div>
+								))}
+							</dl>
+						)}
+					</div>
+				</section>
+			))}
+		</div>
+	</main>
+</BaseLayout>

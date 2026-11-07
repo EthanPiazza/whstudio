@@ -1,1 +1,95 @@
 @import "tailwindcss";
+
+@theme {
+  --color-cream: #f5f1ea;
+  --color-ink: #242424;
+  --color-accent: #a77d58;
+}
+
+@theme inline {
+  --font-sans: var(--font-dm-sans);
+  --font-serif: var(--font-dm-serif);
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-accent;
+  }
+}
+
+/*
+ * Les effets de survol ciblent [href] : un lien dont la section n'existe pas
+ * encore n'a pas de href et ne doit pas paraître cliquable.
+ */
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center rounded-full border px-7 py-3 text-center text-sm font-medium tracking-wide transition-colors duration-200;
+  }
+
+  /* Texte crème sur anthracite : le brun doré n'atteint pas le contraste AA sur un texte de cette taille. */
+  .btn-primary {
+    @apply border-ink bg-ink text-cream;
+  }
+
+  .btn-primary[href]:hover {
+    @apply border-ink/85 bg-ink/85;
+  }
+
+  .btn-secondary {
+    @apply border-ink/30 text-ink;
+  }
+
+  .btn-secondary[href]:hover {
+    @apply border-ink bg-ink text-cream;
+  }
+
+  .nav-link[href]:hover {
+    @apply underline decoration-accent underline-offset-8;
+  }
+}
+
+/*
+ * Apparition au défilement, réversible (voir ScrollReveal.astro).
+ * Une seule direction sur tout le site : entrée depuis la droite, sortie vers la droite.
+ * Des transitions plutôt qu'une animation : l'état visible s'ajoute et se retire sans à-coup,
+ * même si l'élément repart avant la fin de son apparition.
+ * Seuls opacity et transform sont animés : aucun effet sur la mise en page, rendu fluide sur mobile.
+ *
+ * Cette règle redéfinit la liste des transitions de l'élément. Les effets de survol des cartes
+ * (bordure, ombre, `translate` de Tailwind, distinct de `transform`) y sont donc repris à 200 ms.
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal] {
+    --reveal-distance: 40px;
+    --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --hover-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    transform: translate3d(var(--reveal-distance), 0, 0);
+    transition-property: opacity, transform, color, background-color, border-color, box-shadow, translate;
+    /* Sortie : un peu plus courte et sans délai, pour ne pas laisser d'élément « fantôme ». */
+    transition-duration: 600ms, 600ms, 200ms, 200ms, 200ms, 200ms, 200ms;
+    transition-timing-function: var(--reveal-ease), var(--reveal-ease), var(--hover-ease), var(--hover-ease), var(--hover-ease), var(--hover-ease), var(--hover-ease);
+    transition-delay: 0ms;
+  }
+
+  .reveal-ready [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    transition-duration: 750ms, 750ms, 200ms, 200ms, 200ms, 200ms, 200ms;
+    /* Le délai (cascade d'une même ligne) ne concerne que l'apparition. */
+    transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms, 0ms, 0ms;
+  }
+
+  /* Sur mobile, un déplacement plus court reste lisible sans paraître brusque. */
+  @media (width < 48rem) {
+    .reveal-ready [data-reveal] {
+      --reveal-distance: 24px;
+    }
+  }
+
+  /* Sécurité : un élément encore décalé vers la droite ne doit jamais élargir la page. */
+  .reveal-ready main,
+  .reveal-ready body > footer {
+    overflow-x: clip;
+  }
+}

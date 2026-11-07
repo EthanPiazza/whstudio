@@ -1,0 +1,128 @@
+<div class="site">
+	<div class="nav">
+		<span class="logo"><i></i>Cabinet Verano</span>
+		<span class="links"><span>Présentation</span><span>Prestations</span></span>
+	</div>
+
+	<div class="hero">
+		<div>
+			<div class="title">Un conseil clair pour vos décisions.</div>
+			<span class="cta">Nous contacter</span>
+		</div>
+
+		<svg viewBox="0 0 120 100" aria-hidden="true">
+			<rect x="1" y="1" width="118" height="98" rx="5" fill="#fff" stroke="#b9c6d2" />
+			<rect x="12" y="13" width="44" height="5" rx="2.5" fill="#22384d" />
+			<rect x="12" y="23" width="28" height="4" rx="2" fill="#b9c6d2" />
+			<rect x="14" y="62" width="14" height="24" fill="#b9c6d2" />
+			<rect x="36" y="50" width="14" height="36" fill="#7f99b0" />
+			<rect x="58" y="42" width="14" height="44" fill="#4d6c88" />
+			<rect x="80" y="28" width="14" height="58" fill="#22384d" />
+			<path d="M12 86h96" stroke="#22384d" />
+		</svg>
+	</div>
+
+	<div class="cards">
+		<div><b>Conseil</b><span>Un cadre pour avancer</span></div>
+		<div><b>Gestion</b><span>Un suivi au quotidien</span></div>
+		<div><b>Formation</b><span>Des équipes autonomes</span></div>
+	</div>
+</div>
+
+<style>
+	.site {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		background: #f2f5f7;
+		color: #22384d;
+	}
+
+	.nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.9em 1.8em;
+		background: #22384d;
+		color: #fff;
+	}
+
+	.logo {
+		display: flex;
+		align-items: center;
+		gap: 0.45em;
+		font-size: 1.2em;
+		font-weight: 500;
+	}
+
+	.logo i {
+		width: 0.7em;
+		height: 0.7em;
+		border-radius: 0.15em;
+		background: #9fb6ca;
+	}
+
+	.links {
+		display: flex;
+		gap: 1.1em;
+		font-size: 0.9em;
+	}
+
+	.hero {
+		display: grid;
+		flex: 1;
+		grid-template-columns: 1.45fr 1fr;
+		gap: 1.2em;
+		align-items: center;
+		padding-inline: 1.8em;
+	}
+
+	.hero svg {
+		width: 100%;
+	}
+
+	.title {
+		font-size: 2.15em;
+		font-weight: 500;
+		letter-spacing: -0.02em;
+		line-height: 1.1;
+	}
+
+	.cta {
+		display: inline-block;
+		margin-top: 0.9em;
+		padding: 0.6em 1.1em;
+		border-radius: 0.25em;
+		background: #22384d;
+		color: #fff;
+		font-size: 0.95em;
+		font-weight: 500;
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.6em;
+		padding: 0 1.8em 1.2em;
+	}
+
+	.cards div {
+		padding: 0.6em 0.7em;
+		border: 1px solid #c9d4dd;
+		border-radius: 0.3em;
+		background: #fff;
+		font-size: 0.82em;
+		line-height: 1.2;
+	}
+
+	.cards b {
+		display: block;
+		font-weight: 500;
+	}
+
+	.cards span {
+		display: block;
+		margin-top: 0.15em;
+		opacity: 0.8;
+	}
+</style>

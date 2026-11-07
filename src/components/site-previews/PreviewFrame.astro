@@ -1,0 +1,90 @@
+---
+/*
+ * Cadre « fenêtre de navigateur » commun à tous les aperçus.
+ * Toutes les mesures des maquettes sont en `em` : 1em = 1/36e de la largeur du cadre.
+ * Une maquette s'adapte donc entièrement à la taille de sa carte.
+ *
+ * Avec `screenshot`, le cadre affiche cette image à la place de la maquette.
+ */
+interface Props {
+	label: string;
+	screenshot?: string;
+}
+
+const { label, screenshot } = Astro.props;
+---
+
+<div class="frame">
+	<div class="canvas">
+		<div class="bar" aria-hidden="true">
+			<span class="dots"><i></i><i></i><i></i></span>
+			<span class="address">Exemple fictif</span>
+		</div>
+		{screenshot ? (
+			<img class="screen" src={screenshot} alt={label} width="1280" height="880" loading="lazy" decoding="async" />
+		) : (
+			<div class="screen" role="img" aria-label={label} data-nosnippet>
+				<slot />
+			</div>
+		)}
+	</div>
+</div>
+
+<style>
+	.frame {
+		container-type: inline-size;
+	}
+
+	.canvas {
+		display: flex;
+		flex-direction: column;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		font-size: calc(100cqw / 36);
+		line-height: 1.25;
+		user-select: none;
+	}
+
+	.bar {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: 1em;
+		height: 2.3em;
+		padding-inline: 1em;
+		background: #fff;
+		border-bottom: 1px solid rgb(36 36 36 / 0.1);
+	}
+
+	.dots {
+		display: flex;
+		gap: 0.35em;
+	}
+
+	.dots i {
+		width: 0.55em;
+		height: 0.55em;
+		border-radius: 50%;
+		background: rgb(36 36 36 / 0.2);
+	}
+
+	.address {
+		flex: 1;
+		margin-right: 2.3em;
+		padding: 0.2em 0.8em;
+		border-radius: 1em;
+		background: rgb(36 36 36 / 0.06);
+		color: rgb(36 36 36 / 0.75);
+		font-size: 0.85em;
+		text-align: center;
+	}
+
+	.screen {
+		flex: 1;
+		width: 100%;
+		min-height: 0;
+		overflow: hidden;
+		object-fit: cover;
+		object-position: top;
+	}
+</style>

@@ -1,0 +1,117 @@
+<div class="site">
+	<div class="nav">
+		<span class="logo">Atelier Bois Clair</span>
+		<span class="links"><span>Réalisations</span><span>Avis clients</span></span>
+	</div>
+
+	<div class="hero">
+		<div class="title">Du bois travaillé avec soin, pour durer.</div>
+		<div class="action">
+			<span class="cta">Demander un devis</span>
+			<span class="stars">★★★★★</span>
+		</div>
+	</div>
+
+	<div class="work">
+		<div class="tile oak"><span>Escalier en chêne</span></div>
+		<div class="tile walnut"><span>Cuisine sur mesure</span></div>
+		<div class="tile ash"><span>Terrasse en frêne</span></div>
+	</div>
+</div>
+
+<style>
+	.site {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		background: #f3e6d3;
+		color: #3b2518;
+	}
+
+	.nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1.2em 1.8em 0;
+	}
+
+	.logo {
+		font-family: Georgia, var(--font-serif);
+		font-size: 1.3em;
+		font-weight: 700;
+	}
+
+	.links {
+		display: flex;
+		gap: 1.2em;
+		font-size: 0.9em;
+	}
+
+	.hero {
+		padding: 1.2em 1.8em 1.1em;
+	}
+
+	.title {
+		max-width: 12em;
+		font-family: Georgia, var(--font-serif);
+		font-size: 2.3em;
+		font-weight: 700;
+		line-height: 1.08;
+	}
+
+	.action {
+		display: flex;
+		align-items: center;
+		gap: 1em;
+		margin-top: 0.9em;
+	}
+
+	.cta {
+		padding: 0.6em 1.1em;
+		border-radius: 0.35em;
+		background: #a4502a;
+		color: #fff;
+		font-size: 0.95em;
+		font-weight: 500;
+	}
+
+	.stars {
+		color: #a4502a;
+		letter-spacing: 0.1em;
+	}
+
+	.work {
+		display: grid;
+		flex: 1;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.5em;
+		min-height: 0;
+		padding-inline: 1.8em;
+	}
+
+	.tile {
+		display: flex;
+		align-items: flex-end;
+		padding: 0.6em;
+		border-radius: 0.5em 0.5em 0 0;
+		color: #fff;
+		font-size: 0.8em;
+		line-height: 1.15;
+	}
+
+	.tile span {
+		text-shadow: 0 1px 3px rgb(0 0 0 / 0.75);
+	}
+
+	.oak {
+		background: repeating-linear-gradient(96deg, rgb(92 52 22 / 0.28) 0 2px, transparent 2px 13px), linear-gradient(160deg, #c8904f, #7c4a22);
+	}
+
+	.walnut {
+		background: repeating-linear-gradient(88deg, rgb(20 10 4 / 0.32) 0 3px, transparent 3px 17px), linear-gradient(160deg, #7a4d30, #38200f);
+	}
+
+	.ash {
+		background: repeating-linear-gradient(8deg, rgb(92 62 30 / 0.3) 0 2px, transparent 2px 15px), linear-gradient(160deg, #b79c72, #6f5533);
+	}
+</style>

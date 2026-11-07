@@ -1,0 +1,124 @@
+<div class="site">
+	<div class="slash" aria-hidden="true"></div>
+
+	<div class="nav">
+		<span class="logo">CAP//ÉLAN</span>
+		<span class="links"><span>Séances</span><span>Programmes</span></span>
+	</div>
+
+	<div class="hero">
+		<div class="title">Plus fort,<br /><span>à ton rythme.</span></div>
+		<span class="cta">Réserver une séance →</span>
+	</div>
+
+	<div class="sessions">
+		<div class="session"><b>Lun · 18:00</b><span>Cross training</span></div>
+		<div class="session"><b>Mer · 07:30</b><span>Cardio boxe</span></div>
+		<div class="session"><b>Sam · 10:00</b><span>Coaching duo</span></div>
+	</div>
+</div>
+
+<style>
+	.site {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		overflow: hidden;
+		background: #101214;
+		color: #fff;
+		font-family: Impact, 'Arial Narrow', var(--font-sans);
+	}
+
+	.slash {
+		position: absolute;
+		top: -4em;
+		right: -5em;
+		width: 15em;
+		height: 34em;
+		background: repeating-linear-gradient(0deg, rgb(16 18 20 / 0.14) 0 0.25em, transparent 0.25em 1em), #d7f23c;
+		transform: rotate(18deg);
+	}
+
+	.nav,
+	.hero,
+	.sessions {
+		position: relative;
+	}
+
+	.nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 1em 1.8em;
+		background: #101214;
+	}
+
+	.logo {
+		color: #d7f23c;
+		font-size: 1.5em;
+		letter-spacing: 0.03em;
+	}
+
+	.links {
+		display: flex;
+		gap: 1.1em;
+		font-family: var(--font-sans);
+		font-size: 0.9em;
+		font-weight: 500;
+	}
+
+	.hero {
+		flex: 1;
+		padding: 0.5em 1.8em 0;
+	}
+
+	.title {
+		font-size: 3.9em;
+		font-style: italic;
+		line-height: 0.98;
+		text-transform: uppercase;
+	}
+
+	.title span {
+		color: #d7f23c;
+		font-size: 0.72em;
+	}
+
+	.cta {
+		display: inline-block;
+		margin-top: 1em;
+		padding: 0.6em 1em;
+		background: #d7f23c;
+		color: #101214;
+		font-family: var(--font-sans);
+		font-size: 0.95em;
+		font-weight: 500;
+	}
+
+	.sessions {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0.5em;
+		padding: 0 1.8em 1.2em;
+		font-family: var(--font-sans);
+	}
+
+	.session {
+		padding: 0.6em;
+		border-left: 0.25em solid #d7f23c;
+		background: #24282c;
+		font-size: 0.85em;
+		line-height: 1.25;
+	}
+
+	.session b {
+		display: block;
+		font-weight: 500;
+	}
+
+	.session span {
+		white-space: nowrap;
+		opacity: 0.85;
+	}
+</style>
