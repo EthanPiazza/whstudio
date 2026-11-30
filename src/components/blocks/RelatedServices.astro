@@ -1,0 +1,26 @@
+---
+import { getService, serviceHref } from '../../data/services';
+import { getExpertise } from '../../data/expertises';
+
+interface Props {
+	slugs: string[];
+}
+
+const related = Astro.props.slugs.map(getService).filter((service) => service !== undefined);
+---
+
+{related.length > 0 && (
+	<section class="shell pb-section" aria-labelledby="liens-title">
+		<h2 id="liens-title" class="t-label">Souvent associé à</h2>
+		<ul class="mt-6 grid gap-x-8 border-t border-line md:grid-cols-3">
+			{related.map((service) => (
+				<li class="border-b border-line">
+					<a class="group block py-6" href={serviceHref(service)}>
+						<span class="t-label block">{getExpertise(service.expertise).name}</span>
+						<span class="t-h3 mt-2 block underline decoration-transparent decoration-1 underline-offset-[0.2em] transition-colors group-hover:decoration-accent">{service.name}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</section>
+)}

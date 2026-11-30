@@ -1,0 +1,434 @@
+---
+// Jeu de la roue, page autonome (sans en-tête ni pied du site) destinée à un QR code.
+---
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roue</title>
+<meta name="robots" content="noindex">
+<style is:global>
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: #1f1d1b;
+    color: #f5efe6;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 18px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 20px 24px 32px;
+  }
+
+  .wrap {
+    position: relative;
+    width: min(88vw, 60vh, 560px);
+    aspect-ratio: 1 / 1;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    display: block;
+  }
+  #wheel {
+    transform-origin: 100px 100px;
+  }
+  .bulb {
+    animation: blink 1s steps(2, jump-none) infinite;
+  }
+  @keyframes blink {
+    0%   { opacity: 1; }
+    50%  { opacity: .25; }
+    100% { opacity: 1; }
+  }
+  /* Cran : bloc de bois fixe */
+  .pointer {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 22px;
+    background: linear-gradient(180deg, #b07a43, #7a4a1e);
+    border-radius: 3px;
+    box-shadow: 0 2px 3px rgba(0, 0, 0, .5);
+    z-index: 2;
+  }
+  /* Languette en caoutchouc : courte, très foncée, bout arrondi, reflet discret */
+  .tab {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    width: 6px;
+    height: 22px;
+    margin-left: -3px;
+    background: linear-gradient(90deg,
+      #030303 0%,
+      #14110f 30%,
+      #2e2823 45%,
+      #1c1815 65%,
+      #030303 100%);
+    border-radius: 1px 1px 50% 50% / 1px 1px 4px 4px;
+    box-shadow:
+      0 3px 4px rgba(0, 0, 0, .55),
+      inset 0 -2px 1px rgba(255, 255, 255, .06);
+    transform-origin: 50% 0;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    font-size: 1.05rem;
+    padding: 12px 34px;
+    border: 0;
+    border-radius: 999px;
+    background: #f07d2c;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(240, 125, 44, .35);
+    transition: transform .1s, opacity .2s;
+  }
+  button:hover:not(:disabled) { transform: translateY(-1px); }
+  button:disabled { opacity: .5; cursor: default; }
+  #result {
+    min-height: 1.6em;
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+
+
+<div class="wrap">
+  <div class="pointer"><div class="tab"></div></div>
+  <svg id="svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="bulbg" cx="40%" cy="35%" r="65%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="1" stop-color="#f5d56a"/>
+      </radialGradient>
+      <radialGradient id="metal" cx="35%" cy="30%" r="70%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset="0.45" stop-color="#c9ced6"/>
+        <stop offset="1" stop-color="#5b6370"/>
+      </radialGradient>
+      <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+        <feGaussianBlur stdDeviation="1.2" result="b"/>
+        <feMerge>
+          <feMergeNode in="b"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+
+    <!-- Support sombre -->
+    <circle cx="100" cy="100" r="98" fill="#141311"/>
+    <circle cx="100" cy="100" r="95.5" fill="#2b2a28" stroke="#0e0d0c" stroke-width="1"/>
+
+    <!-- Ampoules (fixes) -->
+    <g id="bulbs" filter="url(#glow)"></g>
+
+    <!-- Roue (tourne, avec les numéros et les pointes) -->
+    <g id="wheel">
+      <g id="segments"></g>
+      <g id="labels" font-family="system-ui, sans-serif" font-size="4.6" font-weight="600" text-anchor="start" dominant-baseline="middle"></g>
+      <g id="nums" font-family="system-ui, sans-serif" font-size="5.2" font-weight="700" fill="#f5efe6" text-anchor="middle" dominant-baseline="middle"></g>
+      <g id="fog"></g>
+      <g id="pegs"></g>
+    </g>
+  </svg>
+</div>
+
+<button id="btn">Tourner la roue</button>
+<div id="result"></div>
+
+<script is:inline>
+  // ----- Dessin (dimensions visuelles, en unités du viewBox) -----
+  const N = 24;
+  const STEP = 360 / N;
+  const R = 82;      // rayon visuel de la roue
+
+  const COLORS = [
+    '#f8f1e4', '#f4d2a0', '#f07d2c', '#f8f1e4', '#f2c48a', '#f7dcb5',
+    '#f8f1e4', '#f4d2a0', '#f07d2c', '#f8f1e4', '#f2c48a', '#f7dcb5',
+    '#f8f1e4', '#f4d2a0', '#f07d2c', '#f8f1e4', '#f2c48a', '#f8f1e4',
+    '#f7dcb5', '#f8f1e4', '#f07d2c', '#f4d2a0', '#f8f1e4', '#d9a21b'
+  ];
+
+  const LABELS = [
+    '1 Roll offert', '1 poké à 4 €', '1 menu maki', '1 Roll offert', '1 poké à 4 €', '1 poké à 4 €',
+    '1 Roll offert', '1 poké à 4 €', '1 menu maki', '1 Roll offert', '1 poké à 4 €', '1 poké à 4 €',
+    '1 Roll offert', '1 poké à 4 €', '1 menu maki', '1 Roll offert', '1 poké à 4 €', '1 Roll offert',
+    '1 poké à 4 €', '1 Roll offert', '1 menu maki', '1 poké à 4 €', '1 Roll offert', '40% une commande'
+  ];
+
+  // ----- Utilitaires -----
+  const NS = 'http://www.w3.org/2000/svg';
+  const ns = (tag, attrs = {}) => {
+    const el = document.createElementNS(NS, tag);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  };
+  // Point sur un cercle, angle en degrés depuis le haut, sens horaire
+  const pt = (deg, r) => {
+    const a = deg * Math.PI / 180;
+    return [100 + r * Math.sin(a), 100 - r * Math.cos(a)];
+  };
+  const normDeg = (x) => ((((x + 180) % 360) + 360) % 360) - 180;
+
+  const segG = document.getElementById('segments');
+  const labG = document.getElementById('labels');
+  const bulbG = document.getElementById('bulbs');
+  const numG = document.getElementById('nums');
+  const pegG = document.getElementById('pegs');
+  const wheel = document.getElementById('wheel');
+  const tabEl = document.querySelector('.tab');
+  const btn = document.getElementById('btn');
+  const result = document.getElementById('result');
+
+  // ----- Segments et textes -----
+  for (let i = 0; i < N; i++) {
+    const a0 = i * STEP, a1 = (i + 1) * STEP, mid = a0 + STEP / 2;
+    const [x0, y0] = pt(a0, R);
+    const [x1, y1] = pt(a1, R);
+    segG.appendChild(ns('path', {
+      d: `M100 100 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z`,
+      fill: COLORS[i]
+    }));
+
+    // Lettres droites, empilées les unes sous les autres, du bord vers le centre
+    const yStart = 100 - (R - 8);
+    const t = ns('text', {
+      x: 100,
+      y: yStart,
+      transform: `rotate(${mid} 100 100)`,
+      'text-anchor': 'middle',
+      fill: COLORS[i] === '#f8f1e4' ? '#2a1a0e' : '#ffffff'
+    });
+    let count = 0, extra = 0;
+    for (const ch of LABELS[i]) {
+      if (ch === ' ') { extra += 3; continue; }
+      const ts = ns('tspan', { x: 100, dy: count === 0 ? 0 : 4 + extra });
+      ts.textContent = ch;
+      t.appendChild(ts);
+      extra = 0;
+      count++;
+    }
+    labG.appendChild(t);
+  }
+
+  // ----- Ampoules (48) -----
+  for (let j = 0; j < 48; j++) {
+    const [x, y] = pt(j * 7.5, 93);
+    const b = ns('circle', { cx: x, cy: y, r: 1.7, fill: 'url(#bulbg)', class: 'bulb' });
+    b.style.animationDelay = (j % 2 ? '0.5s' : '0s');
+    bulbG.appendChild(b);
+  }
+
+  // ----- Numéros : au-dessus du bout extérieur de chaque case, orientés comme le texte -----
+  for (let i = 0; i < N; i++) {
+    const mid = i * STEP + STEP / 2;
+    const n = ns('text', {
+      x: 100,
+      y: 100 - 84,
+      transform: `rotate(${mid} 100 100)`,
+      fill: '#f5efe6',
+      stroke: '#1a1a1a',
+      'stroke-width': '0.8',
+      'paint-order': 'stroke'
+    });
+    // La case dorée (dernière) est la n° 1, la numérotation continue dans le sens horaire
+    n.textContent = ((i + 1) % N) + 1;
+    numG.appendChild(n);
+  }
+
+  // ----- Brume : voile gris sur les cases non gagnantes (affiché à la fin du tour) -----
+  const fogG = document.getElementById('fog');
+  const fogPaths = [];
+  for (let i = 0; i < N; i++) {
+    const [x0, y0] = pt(i * STEP, R);
+    const [x1, y1] = pt((i + 1) * STEP, R);
+    const p = ns('path', {
+      d: `M100 100 L${x0} ${y0} A${R} ${R} 0 0 1 ${x1} ${y1} Z`,
+      fill: '#9c968f',
+      'fill-opacity': '0.78'
+    });
+    p.style.opacity = '0';
+    p.style.transition = 'opacity .8s ease';
+    fogG.appendChild(p);
+    fogPaths.push(p);
+  }
+
+  // ----- Pointes métalliques sur les coins extérieurs (tournent avec la roue) -----
+  for (let k = 0; k < N; k++) {
+    const [px, py] = pt(k * STEP, R - 1);
+    pegG.appendChild(ns('circle', { cx: px, cy: py, r: 2.2, fill: 'url(#metal)' }));
+  }
+
+  // ===================================================================
+  // Paramètres physiques (curseurs + champs de saisie)
+  // ===================================================================
+  const G = 9.81;             // pesanteur, m/s²
+  const PUSH_TIME = 0.25;     // s : durée pendant laquelle la force de départ est appliquée
+  const TAB_L = 0.12;         // longueur de la languette, en fraction du rayon réel
+  const TAB_B = 0.04;         // rayon de bille + demi-largeur de languette, en fraction du rayon réel
+
+  // Paramètres physiques retenus
+  const P = {
+    F0: 46,      // force de départ, N
+    m: 4.2,      // masse de la roue, kg
+    r: 0.30,     // rayon de la roue, m
+    mu: 0.02,    // coefficient de frottement
+    k: 3,        // raideur du caoutchouc, N/rad
+    c: 0.006     // traînée aérodynamique, N·m·s²
+  };
+
+  // ===================================================================
+  // Géométrie du caoutchouc : angle de la languette selon la position de la roue
+  // ===================================================================
+  // Une bille qui arrive par la gauche pousse la languette ; elle se courbe d'un angle
+  // θ tel que sa pointe suive la bille. Au-delà du milieu de la bille, elle est relâchée.
+  // Le côté de pliure est fixé à l'entrée de la bille dans la languette et conservé
+  // jusqu'à ce qu'elle soit relâchée. Ainsi, un changement de sens à l'arrêt ne fait pas
+  // basculer la languette d'un côté à l'autre : pas de blocage sur une bille.
+  function tabAngle(deg) {
+    const L = TAB_L * P.r, B = TAB_B * P.r;
+    let dx = null;
+    for (let k = 0; k < N; k++) {
+      const ph = normDeg(k * STEP + deg);
+      if (Math.abs(ph) > 12) continue;
+      const d = P.r * Math.sin(ph * Math.PI / 180); // position de la bille par rapport à la languette
+      if (Math.abs(d) < B) { dx = d; break; }
+    }
+    if (dx === null) { side = 0; return 0; }               // aucune bille : languette droite
+    if (side === 0) side = dir > 0 ? 1 : -1;               // entrée par la gauche (+) ou la droite (-)
+    if (side === 1 && dx > 0.5 * B) { side = 0; return 0; }  // relâchée après le milieu
+    if (side === -1 && dx < -0.5 * B) { side = 0; return 0; }
+    return side === 1
+      ? Math.asin(Math.min((dx + B) / L, 0.95))            // pliée à droite (θ > 0)
+      : -Math.asin(Math.min((B - dx) / L, 0.95));          // pliée à gauche (θ < 0)
+  }
+
+  // ===================================================================
+  // Dynamique de la roue : I·ω' = couple moteur − couple caoutchouc − frottement
+  // ===================================================================
+  let phi = 0;            // angle de la roue, en degrés
+  let w = 0;              // vitesse angulaire, rad/s
+  let tTime = 0;          // temps écoulé depuis le lancer, s
+  let thetaTab = 0;       // angle courant de la languette, rad (positif = pliée à droite)
+  let dir = 1;            // sens de rotation courant (1 = avance, -1 = recul)
+  let side = 0;           // côté de pliure de la languette : 1 = droite, -1 = gauche, 0 = droite au repos
+  let running = false;
+  let settled = false;
+  let lastTime = 0;
+
+  function step(h) {
+    const I = 0.5 * P.m * P.r * P.r;      // moment d'inertie d'un disque plein
+    const fc = P.mu * P.m * G * P.r;      // couple de frottement (Coulomb)
+
+    if (w > 0) dir = 1; else if (w < 0) dir = -1;
+    thetaTab = tabAngle(phi);
+    // Le caoutchouc résiste avec une force proportionnelle à son angle
+    let tau = -P.k * thetaTab * P.r;
+    // Traînée quadratique (air sur la jante, couple ∝ ω²) : elle donne une décroissance en 1/t
+    tau += -P.c * w * Math.abs(w);
+    // Force de départ, appliquée pendant PUSH_TIME
+    if (tTime < PUSH_TIME) tau += P.F0 * P.r;
+    tTime += h;
+
+    if (w !== 0) {
+      const s = Math.sign(w);
+      let w2 = w + ((tau - s * fc) / I) * h;
+      // Le frottement arrête la roue si le couple ne suffit pas à l'inverser
+      if (Math.sign(w2) !== s && Math.abs(tau) <= fc) w2 = 0;
+      w = w2;
+    } else if (Math.abs(tau) > fc) {
+      // Démarrage : le couple dépasse le frottement statique
+      w = ((tau - Math.sign(tau) * fc) / I) * h;
+    }
+
+    phi += w * h * 180 / Math.PI;
+    settled = tTime > PUSH_TIME && w === 0 && Math.abs(tau) <= fc;
+  }
+
+  function draw() {
+    wheel.style.transform = `rotate(${phi}deg)`;
+    tabEl.style.transform = `rotate(${-thetaTab * 180 / Math.PI}deg)`;
+  }
+
+  function frame(now) {
+    let acc = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+    while (acc > 0 && running) {
+      const h = Math.min(1 / 600, acc);
+      acc -= h;
+      step(h);
+      if (settled || tTime > 60) { running = false; break; }
+    }
+    draw();
+    if (running) requestAnimationFrame(frame);
+    else finishSpin();
+  }
+
+  // Une seule rotation par personne : le tirage est mémorisé dans le navigateur.
+  const SAVE_KEY = 'roue-tirage';
+  const load = () => { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } };
+  const save = (data) => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch {} };
+
+  function finishSpin() {
+    save({ F0: P.F0, phi });
+    // Le pointeur est en haut (0°) : on lit la case qui s'y trouve
+    const a = ((phi % 360) + 360) % 360;
+    const theta = (360 - a) % 360;
+    const idx = Math.floor(theta / STEP) % N;
+    // La case gagnante reste nette, les autres se couvrent de brume
+    fogPaths.forEach((p, i) => { p.style.opacity = i === idx ? '0' : '1'; });
+    result.textContent = LABELS[idx];
+  }
+
+  function spin() {
+    if (running || load()) return;
+    running = true;
+    tTime = 0;
+    // Force de départ tirée au hasard, dans le même ordre de grandeur (environ 46 N)
+    P.F0 = 46 * (0.75 + Math.random() * 0.5);
+    save({ F0: P.F0 });
+    w = 0;
+    settled = false;
+    btn.disabled = true;
+    fogPaths.forEach(p => { p.style.opacity = '0'; });
+    lastTime = performance.now();
+    requestAnimationFrame(frame);
+  }
+
+  // Déjà joué : on réaffiche le tirage. Page quittée en cours de rotation : on termine le calcul instantanément.
+  const saved = load();
+  if (saved) {
+    btn.disabled = true;
+    if (typeof saved.phi === 'number') {
+      phi = saved.phi;
+    } else {
+      P.F0 = saved.F0;
+      while (!settled && tTime <= 60) step(1 / 600);
+      thetaTab = 0;
+    }
+    finishSpin();
+  }
+
+  draw();
+  btn.addEventListener('click', spin);
+  document.getElementById('svg').addEventListener('click', spin);
+</script>
+</body>
+</html>

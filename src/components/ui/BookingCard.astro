@@ -1,0 +1,20 @@
+---
+// Lien vers la réservation Google Agenda ; rien n'est affiché sans URL configurée.
+import { getBookingUrl, site } from '../../config/site';
+import { toSentence } from '../../lib/format';
+import Icon from './Icon.astro';
+
+const url = getBookingUrl();
+const formats = site.booking.formats;
+---
+
+{url && (
+	<div class="border-t border-ink pt-6">
+		<p class="t-h3">Appel découverte gratuit</p>
+		<p class="mt-3 text-ink-soft">30 minutes, sans engagement{formats.length ? `, ${toSentence(formats, ' ou ').toLowerCase()}` : ''}.</p>
+		<a class="link-arrow mt-4" href={url} target="_blank" rel="noopener noreferrer">
+			Choisir un créneau<span class="sr-only"> (page Google Agenda, nouvel onglet)</span>
+			<Icon name="arrowUpRight" class="arrow" />
+		</a>
+	</div>
+)}

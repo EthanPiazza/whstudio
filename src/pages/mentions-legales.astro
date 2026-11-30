@@ -1,17 +1,12 @@
 ---
-/*
- * ATTENTION : CONTENU À VÉRIFIER AVANT PUBLICATION.
- * Ce texte est une base de travail et non un avis juridique. Il doit être vérifié
- * au regard des obligations légales belges (notamment le Code de droit économique)
- * avant toute mise en ligne publique, de préférence par une personne compétente.
- *
- * Pour compléter un champ, ajouter `value: '…'` à côté de son `label`.
- * Un champ sans `value` affiche « À compléter avant publication ».
- */
-import BaseLayout from '../layouts/BaseLayout.astro';
+// ⚠️ Base de travail, pas un avis juridique : à faire vérifier avant publication.
+import FieldList from '../components/ui/FieldList.astro';
+import { site } from '../config/site';
+import LegalLayout from '../layouts/LegalLayout.astro';
 
 const title = 'Mentions légales — WH Studio';
-const description = 'Mentions légales du site WH Studio, projet de studio digital indépendant basé en Belgique.';
+const description = 'Mentions légales du site WH Studio, agence digitale, créative et audiovisuelle en Belgique.';
+const address = site.address && `${site.address.street}, ${site.address.postalCode} ${site.address.city}, ${site.address.country}`;
 
 type Rubrique = {
 	title: string;
@@ -22,37 +17,37 @@ type Rubrique = {
 const rubriques: Rubrique[] = [
 	{
 		title: 'Éditeur du site',
-		paragraphs: ['Ce site présente WH Studio, un projet de studio digital indépendant basé en Belgique, en cours de préparation.'],
+		paragraphs: ['Ce site présente WH Studio, agence digitale, créative et audiovisuelle intervenant principalement à Namur, en Wallonie et en Belgique.'],
 		fields: [
 			{ label: 'Nom commercial', value: 'WH Studio' },
-			{ label: 'Nom ou dénomination de l’éditeur' },
-			{ label: 'Responsable de la publication' },
+			{ label: 'Nom ou dénomination de l’éditeur', value: site.legalName },
+			{ label: 'Responsable de la publication', value: site.publisher },
 		],
 	},
 	{
 		title: 'Identification de l’entreprise',
 		paragraphs: ['Le statut juridique et les informations d’immatriculation de WH Studio ne sont pas encore confirmés.'],
 		fields: [
-			{ label: 'Statut ou forme juridique' },
-			{ label: 'Numéro d’entreprise (BCE)' },
-			{ label: 'Numéro de TVA' },
-			{ label: 'Adresse du siège ou de l’établissement' },
+			{ label: 'Statut ou forme juridique', value: site.legalForm },
+			{ label: 'Numéro d’entreprise (BCE)', value: site.bce },
+			{ label: 'Numéro de TVA', value: site.vat },
+			{ label: 'Adresse du siège ou de l’établissement', value: address },
 		],
 	},
 	{
 		title: 'Coordonnées de contact',
 		fields: [
-			{ label: 'Adresse postale' },
-			{ label: 'Adresse e-mail' },
-			{ label: 'Téléphone' },
+			{ label: 'Adresse postale', value: address },
+			{ label: 'Adresse e-mail', value: site.email },
+			{ label: 'Téléphone', value: site.phone },
 		],
 	},
 	{
 		title: 'Hébergement',
 		fields: [
-			{ label: 'Nom de l’hébergeur' },
-			{ label: 'Adresse de l’hébergeur' },
-			{ label: 'Contact de l’hébergeur' },
+			{ label: 'Nom de l’hébergeur', value: site.host.name },
+			{ label: 'Adresse de l’hébergeur', value: site.host.address },
+			{ label: 'Contact de l’hébergeur', value: site.host.contact },
 		],
 	},
 	{
@@ -74,48 +69,29 @@ const rubriques: Rubrique[] = [
 	{
 		title: 'Liens vers des sites tiers',
 		paragraphs: [
-			'Ce site ne contient actuellement aucun lien vers un site tiers. Si de tels liens sont ajoutés, les sites concernés resteront édités par des tiers et soumis à leurs propres conditions.',
+			'Ce site contient des liens vers des sites tiers, par exemple les sources des statistiques citées. Ces sites restent édités par des tiers et soumis à leurs propres conditions.',
 		],
 	},
 ];
 ---
 
-<BaseLayout title={title} description={description} base="/">
-	<main class="mx-auto w-full max-w-7xl flex-1 px-6 pt-10 pb-20 md:px-10 md:pt-14 md:pb-28">
-		<a class="nav-link inline-block py-2 text-sm" href="/"><span aria-hidden="true">← </span>Retour à l’accueil</a>
+<LegalLayout title={title} description={description} heading="Mentions légales" path="/mentions-legales/">
+	<Fragment slot="intro">
+		Les informations d’identification signalées « À compléter » seront renseignées avant la mise en ligne publique du site.
+	</Fragment>
 
-		<h1 class="mt-8 font-serif text-[clamp(2.75rem,6vw,5rem)] leading-[1.05] tracking-tight">Mentions légales</h1>
-		<p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink/80">
-			WH Studio est en cours de préparation. Les informations d’identification seront complétées avant la mise en ligne publique du site.
-		</p>
+	<div class="mt-14 md:mt-20">
+		{rubriques.map(({ title, paragraphs, fields }) => (
+			<section class="border-t border-line py-10 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:py-12">
+				<h2 class="t-h3 lg:col-span-4">{title}</h2>
 
-		<div class="mt-14 md:mt-20">
-			{rubriques.map(({ title, paragraphs, fields }) => (
-				<section class="border-t border-ink/15 py-10 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:py-12">
-					<h2 class="font-serif text-3xl leading-tight text-balance lg:col-span-4">{title}</h2>
-
-					<div class="mt-6 max-w-3xl lg:col-span-8 lg:mt-0">
-						{paragraphs?.map((paragraph) => (
-							<p class="mb-4 leading-relaxed text-ink/80 last:mb-0">{paragraph}</p>
-						))}
-
-						{fields && (
-							<dl class:list={['divide-y divide-ink/10', { 'mt-6': paragraphs }]}>
-								{fields.map(({ label, value }) => (
-									<div class="flex flex-col items-start gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[14rem_1fr] sm:items-center sm:gap-4">
-										<dt class="text-sm font-medium">{label}</dt>
-										<dd>
-											{value ?? (
-												<span class="inline-block rounded border border-dashed border-accent px-2 py-0.5 text-sm">À compléter avant publication</span>
-											)}
-										</dd>
-									</div>
-								))}
-							</dl>
-						)}
-					</div>
-				</section>
-			))}
-		</div>
-	</main>
-</BaseLayout>
+				<div class="mt-6 max-w-3xl lg:col-span-8 lg:mt-0">
+					{paragraphs?.map((paragraph) => (
+						<p class="mb-4 leading-relaxed text-ink-soft last:mb-0">{paragraph}</p>
+					))}
+					{fields && <FieldList fields={fields} class={paragraphs && 'mt-6'} />}
+				</div>
+			</section>
+		))}
+	</div>
+</LegalLayout>

@@ -1,0 +1,39 @@
+---
+import { fillPercent, formatParam, type SimulatorParam } from '../../lib/simulators';
+
+interface Props {
+	prefix: string;
+	param: SimulatorParam;
+}
+
+const { prefix, param } = Astro.props;
+const { name, label, hint, min, max, step, value, format } = param;
+const id = `${prefix}-${name}`;
+const text = formatParam(value, format);
+---
+
+<div>
+	<div class="flex items-baseline justify-between gap-4">
+		<label for={id} class="font-medium">{label}</label>
+		<output id={`${id}-value`} for={id} class="shrink-0 font-display text-2xl leading-tight tabular-nums">{text}</output>
+	</div>
+	<p id={`${id}-hint`} class="mt-1 text-sm text-ink-mute">{hint}</p>
+	<input
+		id={id}
+		name={name}
+		type="range"
+		min={min}
+		max={max}
+		step={step}
+		value={value}
+		data-format={format}
+		aria-describedby={`${id}-hint`}
+		aria-valuetext={text}
+		style={`--fill: ${fillPercent(value, min, max)}`}
+		class="range mt-3"
+	/>
+	<div class="flex justify-between text-xs text-ink-mute tabular-nums" aria-hidden="true">
+		<span>{formatParam(min, format)}</span>
+		<span>{formatParam(max, format)}</span>
+	</div>
+</div>

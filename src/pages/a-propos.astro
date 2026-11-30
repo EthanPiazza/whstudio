@@ -1,0 +1,94 @@
+---
+import ContactCta from '../components/blocks/ContactCta.astro';
+import PageIntro from '../components/blocks/PageIntro.astro';
+import Media from '../components/ui/Media.astro';
+import { site } from '../config/site';
+import { method } from '../data/agency';
+import { expertiseNav } from '../data/navigation';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { breadcrumbSchema } from '../lib/schema';
+
+const breadcrumbs = [
+	{ name: 'Accueil', href: '/' },
+	{ name: 'À propos', href: '/a-propos/' },
+];
+
+const principles = [
+	{ title: 'Un seul interlocuteur', text: 'La personne qui prépare votre devis suit aussi le projet. Vous n’avez pas à répéter votre demande à quatre prestataires.' },
+	{ title: 'Un devis lisible', text: 'Chaque poste est détaillé avant tout engagement. Ce qui n’est pas nécessaire n’y figure pas.' },
+	{ title: 'Des validations régulières', text: 'Maquettes, sélection de photos, premier montage : vous validez à chaque étape clé.' },
+	{ title: 'Des promesses tenables', text: 'Pas de première position garantie sur Google, pas de retouche qui trompe sur un bien. Nous préférons annoncer ce que nous pouvons réellement faire.' },
+];
+---
+
+<BaseLayout
+	title="À propos — agence digitale et audiovisuelle à Namur — WH Studio"
+	description="WH Studio réunit création web, photographie, drone et vidéo, marketing et communication. Une agence pour les entreprises et les particuliers de Namur et de Wallonie."
+	schema={[breadcrumbSchema(Astro.site!, breadcrumbs)]}
+>
+	<PageIntro
+		title="Le web, l’image et la communication, réunis dans la même agence."
+		lead="WH Studio accompagne les indépendants, les commerces, les restaurants, les agences immobilières, les PME et les particuliers, principalement à Namur et en Wallonie."
+		breadcrumbs={breadcrumbs}
+		media="agence"
+		ratio="4 / 5"
+	/>
+
+	<section class="shell grid-12 gap-y-8 pb-section" aria-labelledby="pourquoi-title">
+		<h2 id="pourquoi-title" class="t-label col-span-4 md:col-span-8 lg:col-span-3">Pourquoi quatre métiers</h2>
+		<div class="col-span-4 md:col-span-8 lg:col-span-8 lg:col-start-5">
+			<p class="t-h3 reveal max-w-[34ch]">Un site a besoin de bonnes photos. Une campagne a besoin d’un bon site. Une vidéo a besoin d’un endroit où être vue. Ces métiers dépendent les uns des autres ; nous avons choisi de les exercer ensemble.</p>
+			<div class="mt-10 grid gap-x-8 gap-y-6 text-ink-soft md:grid-cols-2">
+				<p class="measure">Concrètement, cela veut dire qu’une séance photo est préparée en sachant où les images seront publiées, que les textes du site sont écrits en pensant au référencement, et que la publicité renvoie vers une page conçue pour convertir.</p>
+				<p class="measure">Vous pouvez faire appel à un seul de nos pôles. Mais si votre projet en demande plusieurs, vous gagnez du temps et vous obtenez un ensemble cohérent.</p>
+			</div>
+			<ul class="mt-10 flex flex-wrap gap-x-6 gap-y-1">
+				{expertiseNav.map(({ index, label, href }) => (
+					<li><a class="nav-link gap-2" href={href}><span class="t-index">{index}</span>{label}</a></li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	<section class="bg-sand" aria-labelledby="principes-title">
+		<div class="shell py-section">
+			<h2 id="principes-title" class="t-h2 max-w-[20ch]">Ce sur quoi vous pouvez compter</h2>
+			<dl class="mt-14 grid gap-x-8 border-t border-ink/20 md:grid-cols-2">
+				{principles.map(({ title, text }) => (
+					<div class="border-b border-ink/20 py-8 md:pr-8">
+						<dt class="t-h3">{title}</dt>
+						<dd class="measure mt-3 text-ink-soft">{text}</dd>
+					</div>
+				))}
+			</dl>
+		</div>
+	</section>
+
+	<section class="shell grid-12 gap-y-10 py-section" aria-labelledby="methode-title">
+		<div class="col-span-4 md:col-span-8 lg:col-span-4">
+			<h2 id="methode-title" class="t-h2">Comment nous travaillons</h2>
+		</div>
+		<ol class="col-span-4 grid gap-x-8 gap-y-10 md:col-span-8 md:grid-cols-2 lg:col-span-7 lg:col-start-6">
+			{method.map(({ index, title, text }) => (
+				<li class="border-t border-ink pt-6">
+					<span class="t-index">{index}</span>
+					<h3 class="t-h3 mt-3">{title}</h3>
+					<p class="mt-3 text-ink-soft">{text}</p>
+				</li>
+			))}
+		</ol>
+	</section>
+
+	<section class="shell grid-12 gap-y-10 pb-section" aria-labelledby="zone-title">
+		<Media id="drone-audiovisuel" ratio="3 / 2" sizes="(min-width: 64rem) 50vw, 100vw" class="col-span-4 md:col-span-8 lg:col-span-6" />
+		<div class="col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8 lg:self-end">
+			<h2 id="zone-title" class="t-h2">Où nous intervenons</h2>
+			<p class="measure mt-6 text-ink-soft">
+				Principalement à Namur et dans sa province, et plus largement en Wallonie. Pour un projet web, la distance compte peu : nous pouvons travailler à distance partout en Belgique. Pour les séances photo, drone et vidéo, les déplacements sont précisés dans le devis.
+			</p>
+			<p class="t-label mt-6">Zone : {site.area.summary}</p>
+		</div>
+	</section>
+
+	<ContactCta />
+</BaseLayout>

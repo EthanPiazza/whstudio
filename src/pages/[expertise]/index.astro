@@ -1,0 +1,58 @@
+---
+import ContactCta from '../../components/blocks/ContactCta.astro';
+import PageIntro from '../../components/blocks/PageIntro.astro';
+import ServiceIndex from '../../components/blocks/ServiceIndex.astro';
+import Stats from '../../components/blocks/Stats.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { enabledPrestations, expertises, type Expertise } from '../../data/expertises';
+import { servicesOf } from '../../data/services';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+
+export const getStaticPaths = () => expertises.map((expertise) => ({ params: { expertise: expertise.slug }, props: { expertise } }));
+
+const { expertise } = Astro.props as { expertise: Expertise };
+const breadcrumbs = [
+	{ name: 'Accueil', href: '/' },
+	{ name: expertise.name, href: `/${expertise.slug}/` },
+];
+const [firstApproach, ...otherApproach] = expertise.approach;
+---
+
+<BaseLayout title={expertise.metaTitle} description={expertise.metaDescription} schema={[breadcrumbSchema(Astro.site!, breadcrumbs)]}>
+	<PageIntro title={expertise.headline} lead={expertise.lead} breadcrumbs={breadcrumbs} index={`${expertise.index} — ${expertise.name}`} media={expertise.slug}>
+		<div slot="actions" class="mt-10 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
+			<a class="btn btn-primary btn-lg" href="/contact/">Demander un devis <Icon name="arrowRight" class="arrow" /></a>
+			<a class="link-arrow" href="#prestations-title">Voir les prestations</a>
+		</div>
+	</PageIntro>
+
+	<section class="shell grid-12 gap-y-8 pb-section" aria-labelledby="approche-title">
+		<h2 id="approche-title" class="t-label col-span-4 md:col-span-8 lg:col-span-3">Notre approche</h2>
+		<div class="col-span-4 md:col-span-8 lg:col-span-8 lg:col-start-5">
+			<p class="t-h3 reveal max-w-[34ch]">{firstApproach}</p>
+			<div class="mt-10 grid gap-x-8 gap-y-6 text-ink-soft md:grid-cols-2">
+				{otherApproach.map((paragraph) => <p class="measure">{paragraph}</p>)}
+			</div>
+		</div>
+	</section>
+
+	<ServiceIndex services={servicesOf(expertise.slug)} />
+
+	<section class="bg-sand" aria-labelledby="perimetre-title">
+		<div class="shell grid-12 gap-y-8 py-section">
+			<div class="col-span-4 md:col-span-8 lg:col-span-4">
+				<h2 id="perimetre-title" class="t-h2">Ce que nous prenons en charge</h2>
+				<p class="mt-6 max-w-sm text-ink-soft">À la carte ou ensemble. Le devis reprend uniquement ce dont vous avez besoin.</p>
+			</div>
+			<ul class="col-span-4 columns-1 gap-x-8 sm:columns-2 md:col-span-8 lg:col-span-7 lg:col-start-6">
+				{enabledPrestations(expertise).map((label) => (
+					<li class="break-inside-avoid border-t border-ink/15 py-3">{label}</li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	{expertise.slug === 'creation-web' && <div class="pt-section"><Stats /></div>}
+	<ContactCta />
+</BaseLayout>

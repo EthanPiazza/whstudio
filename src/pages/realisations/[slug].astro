@@ -1,0 +1,30 @@
+---
+// Page détaillée d'un projet client (data/projects.ts : kind 'client' + body).
+import Breadcrumbs from '../../components/blocks/Breadcrumbs.astro';
+import ContactCta from '../../components/blocks/ContactCta.astro';
+import Media from '../../components/ui/Media.astro';
+import { categories, clientProjects, type Project } from '../../data/projects';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = () => clientProjects.filter(({ body }) => body?.length).map((project) => ({ params: { slug: project.slug }, props: { project } }));
+
+const { project } = Astro.props as { project: Project };
+const labels = project.categories.map((slug) => categories.find((category) => category.slug === slug)?.label).join(', ');
+---
+
+<BaseLayout title={`${project.title} — Réalisation WH Studio`} description={project.summary}>
+	<section class="shell pt-8 pb-section md:pt-10">
+		<Breadcrumbs items={[{ name: 'Accueil', href: '/' }, { name: 'Réalisations', href: '/realisations/' }, { name: project.title, href: `/realisations/${project.slug}/` }]} />
+		<h1 class="t-h1 mt-12 max-w-[20ch] md:mt-20">{project.title}</h1>
+		<dl class="mt-10 grid max-w-2xl grid-cols-2 gap-6 border-t border-ink pt-6 md:grid-cols-3">
+			{project.client && <div><dt class="t-label">Client</dt><dd class="mt-1">{project.client}</dd></div>}
+			<div><dt class="t-label">Catégories</dt><dd class="mt-1">{labels}</dd></div>
+			{project.year && <div><dt class="t-label">Année</dt><dd class="mt-1 tabular-nums">{project.year}</dd></div>}
+		</dl>
+		{project.media && <Media id={project.media} ratio="16 / 9" priority sizes="100vw" class="mt-16" />}
+		<div class="mt-16 space-y-6 md:ml-[33%]">
+			{project.body?.map((paragraph) => <p class="measure text-ink-soft">{paragraph}</p>)}
+		</div>
+	</section>
+	<ContactCta />
+</BaseLayout>

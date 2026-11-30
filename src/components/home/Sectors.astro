@@ -1,0 +1,20 @@
+---
+import { sectors } from '../../data/agency';
+---
+
+<section class="shell grid-12 gap-y-10 py-section" aria-labelledby="secteurs-titre">
+	<div class="col-span-4 md:col-span-8 lg:col-span-4">
+		<h2 id="secteurs-titre" class="t-h2">Pour qui nous travaillons</h2>
+		<p class="t-lead mt-6 max-w-sm">Des besoins très différents, une même exigence : des contenus utiles, qui servent votre activité.</p>
+	</div>
+	<ul class="col-span-4 md:col-span-8 lg:col-span-7 lg:col-start-6">
+		{sectors.map(({ name, text, href }) => (
+			<li class="border-b border-line first:border-t first:border-t-ink">
+				<a class="group grid gap-x-8 gap-y-1 py-6 md:grid-cols-[14rem_1fr] md:items-baseline" href={href}>
+					<span class="t-h3 transition-colors group-hover:text-accent-ink">{name}</span>
+					<span class="text-ink-soft">{text}</span>
+				</a>
+			</li>
+		))}
+	</ul>
+</section>

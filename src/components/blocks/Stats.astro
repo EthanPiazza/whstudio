@@ -1,0 +1,27 @@
+---
+// Uniquement des sources primaires vérifiables. Relevé Eurostat du 6 novembre 2026 (données 2025).
+import Icon from '../ui/Icon.astro';
+
+const stats = [
+	{ value: '96 %', label: 'ont utilisé internet au cours des trois derniers mois', url: 'https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ifp_iu/default/table?lang=fr' },
+	{ value: '79 %', label: 'ont cherché en ligne des informations sur des biens ou des services au cours des trois derniers mois', url: 'https://ec.europa.eu/eurostat/databrowser/view/isoc_ci_ac_i/default/table?lang=fr' },
+	{ value: '79 %', label: 'ont commandé des biens ou des services en ligne au cours des douze derniers mois', url: 'https://ec.europa.eu/eurostat/databrowser/view/isoc_ec_ib20/default/table?lang=fr' },
+];
+---
+
+<section class="shell pb-section" aria-labelledby="reperes-title">
+	<h2 id="reperes-title" class="t-h2 max-w-3xl">Vos clients cherchent d’abord en ligne.</h2>
+	<p class="t-label mt-4">Personnes de 16 à 74 ans en Belgique, 2025 — Eurostat, enquête sur l’usage des TIC</p>
+	<ul class="mt-12 grid border-t border-ink md:grid-cols-3">
+		{stats.map(({ value, label, url }) => (
+			<li class="flex flex-col border-b border-line py-8 md:border-b-0 md:pr-8 md:not-first:border-l md:not-first:pl-8">
+				<p class="t-display tabular-nums">{value}</p>
+				<p class="measure mt-4">{label}</p>
+				<a class="link-arrow mt-auto self-start pt-4 text-sm" href={url} target="_blank" rel="noopener noreferrer">
+					Source Eurostat<span class="sr-only"> (nouvel onglet)</span>
+					<Icon name="arrowUpRight" class="arrow" />
+				</a>
+			</li>
+		))}
+	</ul>
+</section>

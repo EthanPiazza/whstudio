@@ -1,0 +1,106 @@
+---
+import { agencyNav, expertiseNav, isCurrent } from '../../data/navigation';
+import { site } from '../../config/site';
+import Icon from '../ui/Icon.astro';
+
+const { pathname } = Astro.url;
+const desktopNav = [...expertiseNav, ...agencyNav.filter(({ href }) => href !== '/contact/')];
+const current = (href: string) => (isCurrent(pathname, href) ? 'page' : undefined);
+---
+
+<header id="site-header" class="sticky top-0 z-40 border-b border-line bg-cream">
+	<div class="shell flex h-16 items-center justify-between gap-6 md:h-20">
+		<a href="/" class="font-display text-[1.625rem] leading-none tracking-[-0.02em]" aria-label={`${site.name}, accueil`}>{site.wordmark}</a>
+
+		<nav aria-label="Navigation principale" class="hidden xl:block">
+			<ul class="flex items-center gap-8 text-[0.95rem]">
+				{desktopNav.map(({ label, href }) => (
+					<li><a class="nav-link" href={href} aria-current={current(href)}>{label}</a></li>
+				))}
+			</ul>
+		</nav>
+
+		<div class="flex items-center gap-2">
+			<a class="btn btn-primary hidden min-h-11 sm:inline-flex" href="/contact/" aria-current={current('/contact/')}>Discuter de votre projet</a>
+			<button
+				id="menu-toggle"
+				type="button"
+				class="-mr-3 inline-flex min-h-11 cursor-pointer items-center gap-3 px-3 text-[0.95rem] font-medium xl:hidden"
+				aria-expanded="false"
+				aria-controls="menu-mobile"
+			>
+				<span data-label>Menu</span>
+				<span class="relative block h-3 w-5" aria-hidden="true">
+					<span class="bar absolute inset-x-0 top-0 h-px bg-ink"></span>
+					<span class="bar absolute inset-x-0 bottom-0 h-px bg-ink"></span>
+				</span>
+			</button>
+		</div>
+	</div>
+
+	<div id="menu-mobile" hidden class="fixed inset-x-0 top-16 bottom-0 overflow-y-auto bg-cream md:top-20 xl:hidden">
+		<nav aria-label="Navigation mobile" class="shell flex min-h-full flex-col pt-6 pb-10">
+			<p class="t-label">Expertises</p>
+			<ul class="mt-2">
+				{expertiseNav.map(({ index, label, href }) => (
+					<li class="border-b border-line">
+						<a class="flex items-baseline gap-4 py-4" href={href} aria-current={current(href)}>
+							<span class="t-index w-6">{index}</span>
+							<span class="t-h3">{label}</span>
+						</a>
+					</li>
+				))}
+			</ul>
+			<ul class="mt-8 grid grid-cols-2 gap-x-6">
+				{agencyNav.map(({ label, href }) => (
+					<li><a class="nav-link text-lg" href={href} aria-current={current(href)}>{label}</a></li>
+				))}
+			</ul>
+			<a class="btn btn-primary btn-lg mt-auto w-full sm:hidden" href="/contact/">
+				Discuter de votre projet
+				<Icon name="arrowRight" class="arrow" />
+			</a>
+		</nav>
+	</div>
+</header>
+
+<style>
+	.bar {
+		transition: transform var(--duration-base) var(--ease-soft);
+	}
+
+	[aria-expanded='true'] .bar:first-child {
+		transform: translateY(0.34rem) rotate(45deg);
+	}
+
+	[aria-expanded='true'] .bar:last-child {
+		transform: translateY(-0.34rem) rotate(-45deg);
+	}
+</style>
+
+<script>
+	const toggle = document.querySelector<HTMLButtonElement>('#menu-toggle');
+	const menu = document.querySelector<HTMLElement>('#menu-mobile');
+	const label = toggle?.querySelector<HTMLElement>('[data-label]');
+
+	if (toggle && menu && label) {
+		const setOpen = (open: boolean) => {
+			menu.hidden = !open;
+			toggle.setAttribute('aria-expanded', String(open));
+			label.textContent = open ? 'Fermer' : 'Menu';
+			document.documentElement.style.overflow = open ? 'hidden' : '';
+		};
+
+		toggle.addEventListener('click', () => setOpen(Boolean(menu.hidden)));
+		menu.addEventListener('click', (event) => {
+			if ((event.target as Element).closest('a[href]')) setOpen(false);
+		});
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && !menu.hidden) {
+				setOpen(false);
+				toggle.focus();
+			}
+		});
+		window.matchMedia('(min-width: 80rem)').addEventListener('change', () => setOpen(false));
+	}
+</script>

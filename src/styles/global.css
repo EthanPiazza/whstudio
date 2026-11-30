@@ -1,95 +1,327 @@
 @import "tailwindcss";
 
+/*
+ * Design system WH Studio — tokens issus de la charte graphique.
+ * accent : décoratif uniquement ; accent-ink pour du texte sur fond clair ; accent-soft sur fond sombre.
+ */
 @theme {
   --color-cream: #f5f1ea;
+  --color-sand: #ebe4d8;
+  --color-stone: #ddd5c8;
+  --color-line: #d6cec1;
   --color-ink: #242424;
+  --color-ink-hover: #3a3835;
+  --color-ink-soft: #55504a;
+  --color-ink-mute: #6b655d;
   --color-accent: #a77d58;
+  --color-accent-ink: #7a5737;
+  --color-accent-soft: #cfab88;
+  --color-night-line: #3d3a36;
+  --color-night-soft: #bfb8ad;
+  --color-alert: #a3341f;
+  --color-success: #3f6b45;
+
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.65;
+  --text-lead: clamp(1.125rem, 1.04rem + 0.35vw, 1.3125rem);
+  --text-lead--line-height: 1.6;
+  --text-display: clamp(2.625rem, 1.5rem + 4.6vw, 6.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.03em;
+  --text-h1: clamp(2.375rem, 1.55rem + 3.4vw, 4.75rem);
+  --text-h1--line-height: 1.04;
+  --text-h1--letter-spacing: -0.025em;
+  --text-h2: clamp(1.875rem, 1.4rem + 1.9vw, 3.25rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.02em;
+  --text-h3: clamp(1.375rem, 1.2rem + 0.7vw, 1.875rem);
+  --text-h3--line-height: 1.18;
+  --text-h3--letter-spacing: -0.01em;
+
+  --spacing-section: clamp(5rem, 3.2rem + 6vw, 9.5rem);
+  --spacing-gutter: clamp(1.25rem, 0.6rem + 2.6vw, 3.5rem);
+  --container-site: 92rem;
+  --container-measure: 40rem;
+
+  --radius-control: 0.375rem;
+  --radius-media: 0.375rem;
+
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 160ms;
+  --duration-base: 280ms;
+  --duration-slow: 900ms;
 }
 
 @theme inline {
   --font-sans: var(--font-dm-sans);
-  --font-serif: var(--font-dm-serif);
+  --font-display: var(--font-dm-serif);
+}
+
+@view-transition {
+  navigation: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }
 
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 6rem;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-feature-settings: "kern";
+  }
+
+  h1, h2, h3, h4 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-cream);
+  }
+
   :focus-visible {
-    @apply outline-2 outline-offset-4 outline-accent;
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .on-dark :focus-visible {
+    outline-color: var(--color-cream);
   }
 }
 
-/*
- * Les effets de survol ciblent [href] : un lien dont la section n'existe pas
- * encore n'a pas de href et ne doit pas paraître cliquable.
- */
 @layer components {
-  .btn {
-    @apply inline-flex min-h-12 items-center justify-center rounded-full border px-7 py-3 text-center text-sm font-medium tracking-wide transition-colors duration-200;
+  /* Mise en page */
+  .shell {
+    @apply mx-auto w-full max-w-site px-gutter;
   }
 
-  /* Texte crème sur anthracite : le brun doré n'atteint pas le contraste AA sur un texte de cette taille. */
+  .grid-12 {
+    @apply grid grid-cols-4 gap-x-5 md:grid-cols-8 md:gap-x-6 lg:grid-cols-12 lg:gap-x-8;
+  }
+
+  .measure {
+    max-width: var(--container-measure);
+  }
+
+  /* Typographie */
+  .t-display {
+    @apply font-display text-display;
+  }
+
+  .t-h1 {
+    @apply font-display text-h1;
+  }
+
+  .t-h2 {
+    @apply font-display text-h2;
+  }
+
+  .t-h3 {
+    @apply font-display text-h3;
+  }
+
+  .t-lead {
+    @apply text-lead text-ink-soft;
+  }
+
+  .t-label {
+    @apply text-sm font-medium tracking-[0.01em] text-ink-mute;
+  }
+
+  .t-index {
+    @apply font-sans text-sm font-medium text-accent-ink tabular-nums;
+  }
+
+  .on-dark .t-index {
+    @apply text-accent-soft;
+  }
+
+  .on-dark .t-lead,
+  .on-dark .t-label {
+    @apply text-night-soft;
+  }
+
+  /* Boutons : un principal, un secondaire, un lien tertiaire */
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-3 rounded-control border px-6 text-[0.975rem] leading-none font-medium whitespace-nowrap transition-[background-color,color,border-color,transform] duration-(--duration-fast) ease-(--ease-soft) select-none;
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    @apply cursor-not-allowed opacity-50;
+  }
+
+  .btn-lg {
+    @apply min-h-16 px-8 text-[1.0625rem] md:min-h-[4.5rem] md:px-10 md:text-lg;
+  }
+
   .btn-primary {
     @apply border-ink bg-ink text-cream;
   }
 
-  .btn-primary[href]:hover {
-    @apply border-ink/85 bg-ink/85;
+  .btn-primary:hover:not(:disabled) {
+    @apply border-ink-hover bg-ink-hover;
   }
 
   .btn-secondary {
-    @apply border-ink/30 text-ink;
+    @apply border-ink/35 bg-transparent text-ink;
   }
 
-  .btn-secondary[href]:hover {
+  .btn-secondary:hover:not(:disabled) {
     @apply border-ink bg-ink text-cream;
   }
 
-  .nav-link[href]:hover {
-    @apply underline decoration-accent underline-offset-8;
+  .on-dark .btn-primary {
+    @apply border-cream bg-cream text-ink;
+  }
+
+  .on-dark .btn-primary:hover:not(:disabled) {
+    @apply border-sand bg-sand;
+  }
+
+  .on-dark .btn-secondary {
+    @apply border-cream/40 text-cream;
+  }
+
+  .on-dark .btn-secondary:hover {
+    @apply border-cream bg-cream text-ink;
+  }
+
+  .btn .arrow {
+    @apply size-4 transition-transform duration-(--duration-base) ease-(--ease-soft);
+  }
+
+  .btn:hover .arrow,
+  .link-arrow:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .link-arrow {
+    @apply inline-flex min-h-11 items-center gap-2 font-medium underline decoration-accent decoration-1 underline-offset-[0.35em] transition-[text-decoration-color,text-decoration-thickness] duration-(--duration-fast);
+  }
+
+  .link-arrow:hover {
+    @apply decoration-ink decoration-2;
+  }
+
+  .on-dark .link-arrow:hover {
+    @apply decoration-cream;
+  }
+
+  .link-arrow .arrow {
+    @apply size-4 transition-transform duration-(--duration-base) ease-(--ease-soft);
+  }
+
+  .text-link {
+    @apply underline decoration-accent underline-offset-[0.25em] hover:decoration-2;
+  }
+
+  .nav-link {
+    @apply relative inline-flex min-h-11 items-center;
+  }
+
+  .nav-link::after {
+    content: "";
+    @apply absolute inset-x-0 bottom-2.5 h-px origin-left scale-x-0 bg-accent transition-transform duration-(--duration-base) ease-(--ease-soft);
+  }
+
+  .nav-link:hover::after,
+  .nav-link[aria-current="page"]::after {
+    @apply scale-x-100;
+  }
+
+  .rule {
+    @apply block h-px w-full bg-line;
+  }
+
+  .on-dark .rule {
+    @apply bg-night-line;
+  }
+
+  .todo-badge {
+    @apply inline-block rounded-sm border border-dashed border-accent px-2 py-0.5 text-sm;
+  }
+
+  /* Curseur des simulateurs : --fill (en %) est mis à jour par lib/simulators.ts. */
+  .range {
+    width: 100%;
+    height: 2.75rem;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+
+  .range::-webkit-slider-runnable-track {
+    height: 0.25rem;
+    border-radius: 1rem;
+    background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-stone) var(--fill));
+  }
+
+  .range::-moz-range-track {
+    height: 0.25rem;
+    border-radius: 1rem;
+    background: linear-gradient(to right, var(--color-accent) var(--fill), var(--color-stone) var(--fill));
+  }
+
+  .range::-webkit-slider-thumb {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: -0.5625rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-cream);
+    appearance: none;
+  }
+
+  .range::-moz-range-thumb {
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 2px solid var(--color-ink);
+    border-radius: 50%;
+    background: var(--color-cream);
   }
 }
 
-/*
- * Apparition au défilement, réversible (voir ScrollReveal.astro).
- * Une seule direction sur tout le site : entrée depuis la droite, sortie vers la droite.
- * Des transitions plutôt qu'une animation : l'état visible s'ajoute et se retire sans à-coup,
- * même si l'élément repart avant la fin de son apparition.
- * Seuls opacity et transform sont animés : aucun effet sur la mise en page, rendu fluide sur mobile.
- *
- * Cette règle redéfinit la liste des transitions de l'élément. Les effets de survol des cartes
- * (bordure, ombre, `translate` de Tailwind, distinct de `transform`) y sont donc repris à 200 ms.
- */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .reveal-ready [data-reveal] {
-    --reveal-distance: 40px;
-    --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --hover-ease: cubic-bezier(0.4, 0, 0.2, 1);
+/* Apparitions au défilement : actives seulement avec JavaScript et sans réduction des animations. */
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal {
     opacity: 0;
-    transform: translate3d(var(--reveal-distance), 0, 0);
-    transition-property: opacity, transform, color, background-color, border-color, box-shadow, translate;
-    /* Sortie : un peu plus courte et sans délai, pour ne pas laisser d'élément « fantôme ». */
-    transition-duration: 600ms, 600ms, 200ms, 200ms, 200ms, 200ms, 200ms;
-    transition-timing-function: var(--reveal-ease), var(--reveal-ease), var(--hover-ease), var(--hover-ease), var(--hover-ease), var(--hover-ease), var(--hover-ease);
-    transition-delay: 0ms;
+    transform: translateY(1.5rem);
+    transition: opacity var(--duration-slow) var(--ease-soft), transform var(--duration-slow) var(--ease-soft);
+    transition-delay: var(--delay, 0ms);
   }
 
-  .reveal-ready [data-reveal].is-visible {
+  .js .reveal-media {
+    clip-path: inset(100% 0 0 0);
+    transition: clip-path 1.1s var(--ease-soft);
+    transition-delay: var(--delay, 0ms);
+  }
+
+  .js .reveal.is-in {
     opacity: 1;
     transform: none;
-    transition-duration: 750ms, 750ms, 200ms, 200ms, 200ms, 200ms, 200ms;
-    /* Le délai (cascade d'une même ligne) ne concerne que l'apparition. */
-    transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms, 0ms, 0ms, 0ms, 0ms;
   }
 
-  /* Sur mobile, un déplacement plus court reste lisible sans paraître brusque. */
-  @media (width < 48rem) {
-    .reveal-ready [data-reveal] {
-      --reveal-distance: 24px;
-    }
-  }
-
-  /* Sécurité : un élément encore décalé vers la droite ne doit jamais élargir la page. */
-  .reveal-ready main,
-  .reveal-ready body > footer {
-    overflow-x: clip;
+  .js .reveal-media.is-in {
+    clip-path: inset(0);
   }
 }

@@ -1,0 +1,40 @@
+---
+import { categories, projectHref, type Project } from '../../data/projects';
+import ArtisanPreview from '../site-previews/ArtisanPreview.astro';
+import BoutiquePreview from '../site-previews/BoutiquePreview.astro';
+import PreviewFrame from '../site-previews/PreviewFrame.astro';
+import RestaurantPreview from '../site-previews/RestaurantPreview.astro';
+import SalonPreview from '../site-previews/SalonPreview.astro';
+import ServicesPreview from '../site-previews/ServicesPreview.astro';
+import SportPreview from '../site-previews/SportPreview.astro';
+import Media from '../ui/Media.astro';
+
+interface Props {
+	project: Project;
+	headingLevel?: 'h2' | 'h3';
+}
+
+const { project, headingLevel: Heading = 'h3' } = Astro.props;
+const previews = { restaurant: RestaurantPreview, salon: SalonPreview, artisan: ArtisanPreview, boutique: BoutiquePreview, sport: SportPreview, services: ServicesPreview };
+const Preview = project.preview && previews[project.preview];
+const href = projectHref(project);
+const categoryLabels = project.categories.map((slug) => categories.find((category) => category.slug === slug)?.label).join(', ');
+---
+
+<article class="group relative" data-categories={project.categories.join(' ')}>
+	<div class="reveal-media overflow-hidden rounded-media bg-white transition-transform duration-(--duration-slow) ease-(--ease-soft)">
+		{Preview ? (
+			<PreviewFrame label={project.alt}><Preview /></PreviewFrame>
+		) : project.media ? (
+			<Media id={project.media} ratio="4 / 3" sizes="(min-width: 64rem) 33vw, 100vw" />
+		) : null}
+	</div>
+	<div class="mt-5 flex items-baseline justify-between gap-4">
+		<Heading class="t-h3">
+			{href ? <a class="after:absolute after:inset-0" href={href}>{project.title}</a> : project.title}
+		</Heading>
+		<p class="t-label shrink-0">{project.kind === 'demo' ? 'Démonstration' : project.year}</p>
+	</div>
+	<p class="mt-2 text-ink-soft">{project.summary}</p>
+	<p class="t-label mt-3">{categoryLabels}</p>
+</article>

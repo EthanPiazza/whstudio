@@ -1,0 +1,24 @@
+---
+import { expertiseNav } from '../data/navigation';
+import Icon from '../components/ui/Icon.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Page introuvable — WH Studio" description="Cette page n’existe pas ou a été déplacée." noindex>
+	<section class="shell grid-12 gap-y-14 pt-16 pb-section md:pt-24">
+		<div class="col-span-4 md:col-span-8 lg:col-span-7">
+			<p class="t-index">Erreur 404</p>
+			<h1 class="t-display mt-6">Cette page est introuvable.</h1>
+			<p class="t-lead measure mt-8">L’adresse est peut-être mal saisie, ou la page a été déplacée. Voici où reprendre la visite.</p>
+			<a class="btn btn-primary btn-lg mt-10" href="/">Retour à l’accueil <Icon name="arrowRight" class="arrow" /></a>
+		</div>
+		<nav aria-label="Expertises" class="col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9 lg:self-end">
+			<ul class="border-t border-ink">
+				{expertiseNav.map(({ index, label, href }) => (
+					<li class="border-b border-line"><a class="flex items-baseline gap-4 py-4" href={href}><span class="t-index w-6">{index}</span><span class="t-h3">{label}</span></a></li>
+				))}
+				<li class="border-b border-line"><a class="flex items-baseline gap-4 py-4" href="/contact/"><span class="t-index w-6">→</span><span class="t-h3">Contact</span></a></li>
+			</ul>
+		</nav>
+	</section>
+</BaseLayout>

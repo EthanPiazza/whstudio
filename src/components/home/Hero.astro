@@ -1,0 +1,32 @@
+---
+import Icon from '../ui/Icon.astro';
+import Media from '../ui/Media.astro';
+---
+
+<section class="shell pt-10 pb-section md:pt-16" aria-labelledby="accueil-titre">
+	<div class="grid-12 gap-y-14">
+		<div class="col-span-4 flex flex-col md:col-span-8 lg:col-span-7">
+			<h1 id="accueil-titre" class="t-display">
+				Sites internet, photographie et communication <em class="text-accent-ink">digitale.</em>
+			</h1>
+			<div class="mt-10 grid gap-x-8 gap-y-10 md:mt-14 md:grid-cols-2 lg:mt-auto lg:pt-14">
+				<p class="t-lead">Une agence indépendante qui réunit le web, l’image et la communication pour les entreprises et les particuliers, à Namur et partout en Wallonie.</p>
+				<div class="flex flex-col items-start gap-5 md:pt-1">
+					<a class="btn btn-primary btn-lg" href="/contact/">
+						Discuter de votre projet
+						<Icon name="arrowRight" class="arrow" />
+					</a>
+					<a class="link-arrow" href="#expertises">Voir nos expertises</a>
+				</div>
+			</div>
+		</div>
+		<Media
+			id="accueil-principale"
+			ratio="4 / 5"
+			priority
+			sizes="(min-width: 64rem) 38vw, (min-width: 48rem) 60vw, 100vw"
+			caption="Photographie immobilière"
+			class="col-span-4 md:col-span-5 md:col-start-4 lg:col-span-5 lg:col-start-8"
+		/>
+	</div>
+</section>

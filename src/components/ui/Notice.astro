@@ -1,0 +1,20 @@
+---
+import type { IconName } from '../../data/icons';
+import Icon from './Icon.astro';
+
+interface Props {
+	title: string;
+	icon: IconName;
+	class?: string;
+}
+
+const { title, icon, class: className } = Astro.props;
+---
+
+<div class:list={['flex gap-4 rounded-media border border-dashed border-accent p-5', className]}>
+	<Icon name={icon} class="mt-0.5 size-6 shrink-0 text-accent" stroke={1.5} />
+	<div>
+		<p class="font-medium">{title}</p>
+		<p class="mt-1 text-sm leading-relaxed text-ink-soft"><slot /></p>
+	</div>
+</div>

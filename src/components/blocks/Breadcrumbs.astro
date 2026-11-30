@@ -1,0 +1,18 @@
+---
+interface Props {
+	items: { name: string; href: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav aria-label="Fil d’Ariane" class="text-sm text-ink-mute">
+	<ol class="flex flex-wrap items-center gap-x-2">
+		{items.map(({ name, href }, index) => (
+			<li class="flex items-center gap-x-2">
+				{index > 0 && <span aria-hidden="true">/</span>}
+				{index === items.length - 1 ? <span aria-current="page">{name}</span> : <a class="nav-link min-h-9 hover:text-ink" href={href}>{name}</a>}
+			</li>
+		))}
+	</ol>
+</nav>

@@ -1,0 +1,49 @@
+---
+// Formules de site vitrine. Prix indicatifs, en euros.
+import { formatPrice } from '../../lib/format';
+import Icon from '../ui/Icon.astro';
+
+const offers = [
+	{ name: 'Essentiel', price: 590, features: ['Site vitrine simple', 'Design responsive', 'Formulaire de contact', 'Référencement de base'] },
+	{ name: 'Business', price: 990, features: ['Site vitrine plus complet', 'Plusieurs pages', 'Référencement local', 'Fonctionnalités adaptées à votre commerce'] },
+	{ name: 'Visibilité+', price: 1490, features: ['Site complet', 'Accompagnement en visibilité locale', 'Visuels professionnels selon le devis'] },
+];
+---
+
+<section class="shell pb-section" aria-labelledby="formules-title">
+	<div class="grid-12 gap-y-6">
+		<h2 id="formules-title" class="t-h2 col-span-4 md:col-span-8 lg:col-span-5">Trois formules de départ</h2>
+		<p class="t-lead col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8">Un point de départ pour estimer votre budget. Le devis final est ajusté à votre activité après un premier échange.</p>
+	</div>
+
+	<div class="mt-12 overflow-x-auto md:mt-16">
+		<table class="w-full min-w-[40rem] border-collapse text-left">
+			<caption class="sr-only">Formules de site vitrine et prix indicatifs</caption>
+			<thead>
+				<tr class="border-b border-ink">
+					<th scope="col" class="t-label w-1/4 py-4 pr-6 font-medium">Formule</th>
+					<th scope="col" class="t-label py-4 pr-6 font-medium">Comprend</th>
+					<th scope="col" class="t-label w-1/5 py-4 text-right font-medium">À partir de</th>
+				</tr>
+			</thead>
+			<tbody>
+				{offers.map(({ name, price, features }) => (
+					<tr class="border-b border-line align-baseline">
+						<th scope="row" class="py-8 pr-6 font-normal">
+							<span class="t-h3 block">{name}</span>
+						</th>
+						<td class="py-8 pr-6">
+							<ul class="grid gap-x-8 gap-y-2 text-ink-soft sm:grid-cols-2">
+								{features.map((feature) => (
+									<li class="flex gap-3"><Icon name="check" class="mt-1.5 size-4 shrink-0 text-accent-ink" stroke={2} />{feature}</li>
+								))}
+							</ul>
+						</td>
+						<td class="py-8 text-right font-display text-[2rem] leading-none whitespace-nowrap tabular-nums">{formatPrice(price)}</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<p class="t-label mt-6">Tarifs indicatifs. Prestations et conditions confirmées sur devis.</p>
+</section>

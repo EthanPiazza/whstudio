@@ -1,0 +1,36 @@
+---
+import { getBookingUrl } from '../../config/site';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+	title?: string;
+	text?: string;
+}
+
+const {
+	title = 'Parlons de votre projet.',
+	text = 'Décrivez-nous ce que vous avez en tête, même si tout n’est pas encore défini. Nous revenons vers vous pour un premier échange, gratuit et sans engagement.',
+} = Astro.props;
+const bookingUrl = getBookingUrl();
+---
+
+<section class="on-dark bg-ink text-cream" aria-labelledby="cta-title">
+	<div class="shell grid-12 gap-y-10 py-section">
+		<h2 id="cta-title" class="t-display reveal col-span-4 md:col-span-8 lg:col-span-7">{title}</h2>
+		<div class="col-span-4 md:col-span-6 lg:col-span-4 lg:col-start-9 lg:self-end">
+			<p class="t-lead">{text}</p>
+			<div class="mt-10 flex flex-col items-start gap-4">
+				<a class="btn btn-primary btn-lg" href="/contact/">
+					Discuter de votre projet
+					<Icon name="arrowRight" class="arrow" />
+				</a>
+				{bookingUrl && (
+					<a class="link-arrow" href={bookingUrl} target="_blank" rel="noopener noreferrer">
+						Réserver un appel découverte<span class="sr-only"> (Google Agenda, nouvel onglet)</span>
+						<Icon name="arrowUpRight" class="arrow" />
+					</a>
+				)}
+			</div>
+		</div>
+	</div>
+</section>

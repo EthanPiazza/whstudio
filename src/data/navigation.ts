@@ -1,13 +1,16 @@
-// Ajouter ici l'identifiant de chaque nouvelle section : les liens qui y mènent s'activent alors.
-const availableSections = new Set(['accueil', 'services', 'offres', 'a-propos', 'reservation', 'contact']);
+import { expertises } from './expertises';
 
-export const navLinks = [
-	{ label: 'Accueil', id: 'accueil' },
-	{ label: 'Services', id: 'services' },
-	{ label: 'Offres', id: 'offres' },
-	{ label: 'À propos', id: 'a-propos' },
-	{ label: 'Contact', id: 'contact' },
+export const expertiseNav = expertises.map(({ slug, index, navLabel }) => ({ index, label: navLabel, href: `/${slug}/` }));
+
+export const agencyNav = [
+	{ label: 'Réalisations', href: '/realisations/' },
+	{ label: 'À propos', href: '/a-propos/' },
+	{ label: 'Contact', href: '/contact/' },
 ];
 
-// `base` vaut '/' depuis une page autre que l'accueil, pour que l'ancre y ramène.
-export const sectionHref = (id: string, base = '') => (availableSections.has(id) ? `${base}#${id}` : undefined);
+export const legalNav = [
+	{ label: 'Mentions légales', href: '/mentions-legales/' },
+	{ label: 'Politique de confidentialité', href: '/politique-de-confidentialite/' },
+];
+
+export const isCurrent = (pathname: string, href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));

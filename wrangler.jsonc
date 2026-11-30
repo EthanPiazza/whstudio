@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wh-studio",
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-11-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    // Sans cela, les navigations navigateur vers /contact/ (page rendue à la demande)
+    // reçoivent la page 404 statique au lieu d'atteindre le Worker.
+    "run_worker_first": ["/contact", "/contact/"]
+  },
+  "observability": {
+    "enabled": true
+  },
+  "upload_source_maps": true
+  // Secrets (RESEND_API_KEY, CONTACT_TO_EMAIL, CONTACT_FROM_EMAIL) : jamais ici.
+  // En production : `npx wrangler secret put <NOM>`. En local : fichier .dev.vars (voir DEPLOYMENT.md).
+}

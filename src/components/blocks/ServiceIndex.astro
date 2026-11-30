@@ -1,0 +1,32 @@
+---
+// Liste éditoriale des prestations d'une expertise : une ligne par sous-page.
+import { serviceHref, type Service } from '../../data/services';
+import { formatPriceRange } from '../../lib/format';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+	services: Service[];
+	title?: string;
+}
+
+const { services, title = 'Nos prestations' } = Astro.props;
+---
+
+<section class="shell grid-12 gap-y-8 pb-section" aria-labelledby="prestations-title">
+	<h2 id="prestations-title" class="t-h2 col-span-4 md:col-span-8 lg:col-span-4">{title}</h2>
+	<ol class="col-span-4 border-t border-ink md:col-span-8 lg:col-span-8 lg:col-start-5">
+		{services.map((service, index) => (
+			<li class="border-b border-line">
+				<a class="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-x-4 py-6 md:grid-cols-[3rem_1fr_1.2fr_auto] md:gap-x-8 md:py-8" href={serviceHref(service)}>
+					<span class="t-index">{String(index + 1).padStart(2, '0')}</span>
+					<span class="t-h3 min-w-0 hyphens-auto transition-transform duration-(--duration-base) ease-(--ease-soft) group-hover:translate-x-1">{service.name}</span>
+					<span class="col-start-2 mt-2 text-ink-soft md:col-start-3 md:mt-0">
+						{service.lead}
+						{service.price && <span class="t-label mt-3 block tabular-nums">{formatPriceRange(service.price)}</span>}
+					</span>
+					<Icon name="arrowRight" class="row-start-1 size-5 self-center text-ink-mute transition-colors group-hover:text-ink md:col-start-4" />
+				</a>
+			</li>
+		))}
+	</ol>
+</section>

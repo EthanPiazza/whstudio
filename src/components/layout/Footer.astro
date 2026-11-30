@@ -1,0 +1,64 @@
+---
+import { site } from '../../config/site';
+import { agencyNav, expertiseNav, legalNav } from '../../data/navigation';
+
+const year = new Date().getFullYear();
+const contacts = [
+	site.email && { label: site.email, href: `mailto:${site.email}` },
+	site.phone && { label: site.phone, href: `tel:${site.phone.replace(/[^+0-9]/g, '')}` },
+].filter((item): item is { label: string; href: string } => Boolean(item));
+---
+
+<footer class="on-dark bg-ink text-cream">
+	<div class="shell"><div class="rule"></div></div>
+	<div class="shell grid-12 gap-y-12 pt-16 pb-10 md:pt-20">
+		<div class="col-span-4 md:col-span-8 lg:col-span-5">
+			<p class="font-display text-[2.5rem] leading-none tracking-[-0.02em]">{site.wordmark}</p>
+			<p class="mt-5 max-w-sm text-night-soft">Agence digitale, créative et audiovisuelle. Sites internet, photographie, drone et vidéo, marketing et communication.</p>
+			<p class="mt-6 text-night-soft">Zone d’intervention : {site.area.summary}.</p>
+		</div>
+
+		<nav aria-label="Expertises" class="col-span-2 md:col-span-3 lg:col-span-2">
+			<p class="t-label">Expertises</p>
+			<ul class="mt-4 space-y-1">
+				{expertiseNav.map(({ label, href }) => <li><a class="nav-link" href={href}>{label}</a></li>)}
+			</ul>
+		</nav>
+
+		<nav aria-label="Agence" class="col-span-2 md:col-span-2 lg:col-span-2">
+			<p class="t-label">Agence</p>
+			<ul class="mt-4 space-y-1">
+				{agencyNav.map(({ label, href }) => <li><a class="nav-link" href={href}>{label}</a></li>)}
+			</ul>
+		</nav>
+
+		<div class="col-span-4 md:col-span-3 lg:col-span-3">
+			<p class="t-label">Nous joindre</p>
+			{contacts.length > 0 ? (
+				<ul class="mt-4 space-y-1">
+					{contacts.map(({ label, href }) => <li><a class="nav-link" href={href}>{label}</a></li>)}
+				</ul>
+			) : (
+				<p class="mt-4 max-w-xs text-night-soft">
+					Les coordonnées directes seront publiées prochainement. En attendant, <a class="text-link text-cream" href="/contact/">écrivez-nous via le formulaire</a>.
+				</p>
+			)}
+			{site.socials.length > 0 && (
+				<ul class="mt-6 flex flex-wrap gap-x-5">
+					{site.socials.map(({ label, url }) => (
+						<li><a class="nav-link" href={url} target="_blank" rel="noopener noreferrer">{label}<span class="sr-only"> (nouvel onglet)</span></a></li>
+					))}
+				</ul>
+			)}
+		</div>
+	</div>
+
+	<div class="shell">
+		<div class="flex flex-col gap-4 border-t border-night-line py-6 text-sm text-night-soft md:flex-row md:items-center md:justify-between">
+			<p>© {year} {site.name}{site.vat && ` · TVA ${site.vat}`}</p>
+			<ul class="flex flex-wrap gap-x-6">
+				{legalNav.map(({ label, href }) => <li><a class="nav-link" href={href}>{label}</a></li>)}
+			</ul>
+		</div>
+	</div>
+</footer>

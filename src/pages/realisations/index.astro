@@ -1,0 +1,123 @@
+---
+import Breadcrumbs from '../../components/blocks/Breadcrumbs.astro';
+import ContactCta from '../../components/blocks/ContactCta.astro';
+import ProjectCard from '../../components/blocks/ProjectCard.astro';
+import { categories, clientProjects, projects } from '../../data/projects';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const categoryLinks: Record<string, { label: string; href: string }> = {
+	webdesign: { label: 'Découvrir la création web', href: '/creation-web/' },
+	immobilier: { label: 'Découvrir la photographie immobilière', href: '/photographie/photographie-immobiliere/' },
+	culinaire: { label: 'Découvrir la photographie culinaire', href: '/photographie/photographie-culinaire/' },
+	produits: { label: 'Découvrir la photographie de produits', href: '/photographie/photographie-produits/' },
+	drone: { label: 'Découvrir la photographie aérienne', href: '/drone-audiovisuel/photographie-aerienne/' },
+	video: { label: 'Découvrir la production vidéo', href: '/drone-audiovisuel/production-video/' },
+	'identite-visuelle': { label: 'Découvrir l’identité visuelle', href: '/marketing-communication/identite-visuelle-branding/' },
+};
+const counts = Object.fromEntries(categories.map(({ slug }) => [slug, projects.filter((project) => project.categories.includes(slug)).length]));
+---
+
+<BaseLayout
+	title="Réalisations — sites, photographie, drone et vidéo — WH Studio"
+	description="Les réalisations et démonstrations de WH Studio : webdesign, photographie immobilière, culinaire et de produits, drone, vidéo et identité visuelle."
+>
+	<section class="shell pt-8 pb-16 md:pt-10 md:pb-20">
+		<Breadcrumbs items={[{ name: 'Accueil', href: '/' }, { name: 'Réalisations', href: '/realisations/' }]} />
+		<h1 class="t-h1 mt-12 max-w-[18ch] md:mt-20">Réalisations</h1>
+		<p class="t-lead measure mt-8">
+			{clientProjects.length
+				? 'Une sélection de projets en web, photographie, vidéo et identité visuelle.'
+				: 'Nos réalisations clients seront publiées ici, catégorie par catégorie, avec l’accord de nos clients. Les maquettes ci-dessous sont des démonstrations conçues par notre studio.'}
+		</p>
+	</section>
+
+	<section class="shell pb-section" aria-label="Liste des réalisations">
+		<div id="filtres" class="hidden border-y border-line py-3" role="group" aria-label="Filtrer par catégorie">
+			<ul class="-mx-3 flex gap-x-1 overflow-x-auto">
+				<li><button type="button" class="filter" data-filter="tout" aria-pressed="true">Tout <span class="tabular-nums">{projects.length}</span></button></li>
+				{categories.map(({ slug, label }) => (
+					<li><button type="button" class="filter" data-filter={slug} aria-pressed="false">{label} <span class="tabular-nums">{counts[slug]}</span></button></li>
+				))}
+			</ul>
+		</div>
+		<p id="filtre-statut" class="sr-only" aria-live="polite"></p>
+
+		<ul id="projets" class="mt-12 grid gap-x-8 gap-y-16 md:mt-16 md:grid-cols-2 lg:grid-cols-3">
+			{projects.map((project) => (
+				<li data-categories={project.categories.join(' ')}><ProjectCard project={project} headingLevel="h2" /></li>
+			))}
+		</ul>
+
+		{categories.map(({ slug, label }) => counts[slug] === 0 && (
+			<div class="empty mt-4 grid-12 gap-y-6 border-t border-ink pt-10" data-empty={slug} hidden>
+				<h2 class="t-h3 col-span-4 md:col-span-8 lg:col-span-5">{label} : aucune réalisation publiée pour le moment</h2>
+				<div class="col-span-4 md:col-span-8 lg:col-span-6 lg:col-start-7">
+					<p class="measure text-ink-soft">Nous ne publions un projet qu’avec l’accord du client. Cette catégorie sera complétée au fil des prochaines missions. Vous pouvez déjà découvrir la prestation ou nous parler de votre projet.</p>
+					<div class="mt-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-8">
+						<a class="link-arrow" href={categoryLinks[slug].href}>{categoryLinks[slug].label}</a>
+						<a class="link-arrow" href="/contact/">Discuter de votre projet</a>
+					</div>
+				</div>
+			</div>
+		))}
+	</section>
+
+	<ContactCta />
+</BaseLayout>
+
+<style>
+	.filter {
+		display: inline-flex;
+		min-height: 2.75rem;
+		align-items: center;
+		gap: 0.4rem;
+		padding-inline: 0.75rem;
+		white-space: nowrap;
+		color: var(--color-ink-soft);
+		cursor: pointer;
+		border-radius: var(--radius-control);
+		transition: color var(--duration-fast), background-color var(--duration-fast);
+	}
+
+	.filter span {
+		font-size: 0.8125rem;
+		color: var(--color-ink-mute);
+	}
+
+	.filter:hover {
+		color: var(--color-ink);
+	}
+
+	.filter[aria-pressed='true'] {
+		background: var(--color-ink);
+		color: var(--color-cream);
+	}
+
+	.filter[aria-pressed='true'] span {
+		color: var(--color-night-soft);
+	}
+</style>
+
+<script>
+	const bar = document.querySelector<HTMLElement>('#filtres');
+	const status = document.querySelector<HTMLElement>('#filtre-statut');
+	const items = [...document.querySelectorAll<HTMLElement>('#projets > li')];
+	const empties = [...document.querySelectorAll<HTMLElement>('[data-empty]')];
+	const buttons = [...document.querySelectorAll<HTMLButtonElement>('.filter')];
+
+	if (bar && status) {
+		bar.classList.remove('hidden');
+		const apply = (filter: string) => {
+			let visible = 0;
+			items.forEach((item) => {
+				const show = filter === 'tout' || (item.dataset.categories ?? '').split(' ').includes(filter);
+				item.hidden = !show;
+				if (show) visible++;
+			});
+			empties.forEach((empty) => (empty.hidden = empty.dataset.empty !== filter));
+			buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.filter === filter)));
+			status.textContent = `${visible} réalisation${visible > 1 ? 's' : ''} affichée${visible > 1 ? 's' : ''}.`;
+		};
+		buttons.forEach((button) => button.addEventListener('click', () => apply(button.dataset.filter ?? 'tout')));
+	}
+</script>

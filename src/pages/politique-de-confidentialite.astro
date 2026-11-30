@@ -1,28 +1,21 @@
 ---
 /*
- * ATTENTION : CONTENU À VÉRIFIER AVANT PUBLICATION.
- * Ce texte est une base de travail et non un avis juridique. Il ne garantit pas la
- * conformité au RGPD et doit être validé avant toute mise en ligne publique.
- *
- * Pour modifier la page :
- * - compléter un champ : ajouter `value: '…'` à côté de son `label`.
- *   Un champ sans `value` affiche « À compléter avant publication ».
- * - changer le statut d'un traitement : modifier `statut` sur le bloc concerné
- *   ('constate', 'prevu' ou 'aConfirmer').
- * - après tout ajout (formulaire, Google, mesure d'audience, hébergeur) : refaire la
- *   vérification du site, mettre à jour les blocs concernés et `dateVerification`.
+ * ⚠️ Base de travail, pas un avis juridique : à faire vérifier avant publication.
+ * `statut` d'un bloc : 'constate', 'prevu' ou 'aConfirmer'.
+ * Après tout ajout (formulaire, Google, mesure d'audience, hébergeur) : revoir les blocs et `dateVerification`.
  */
-import BaseLayout from '../layouts/BaseLayout.astro';
+import FieldList from '../components/ui/FieldList.astro';
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { site } from '../config/site';
 
 const title = 'Politique de confidentialité — WH Studio';
 const description = 'Politique de confidentialité du site WH Studio : données concernées, finalités, destinataires, durées de conservation et droits des personnes.';
 
-// Date du dernier contrôle du code du site, à actualiser à chaque nouvelle vérification.
-const dateVerification = '5 novembre 2026';
+const dateVerification = '30 novembre 2026';
 
 const statuts = {
 	constate: { label: 'Constaté dans le code', definition: 'vérifié dans le code actuel du site.', classes: 'border-ink bg-ink text-cream' },
-	prevu: { label: 'Prévu, non actif', definition: 'envisagé, mais pas encore en service sur ce site.', classes: 'border-ink/40 text-ink' },
+	prevu: { label: 'Prévu, non actif', definition: 'envisagé, mais pas encore en service sur ce site.', classes: 'border-ink-mute text-ink' },
 	aConfirmer: { label: 'À confirmer', definition: 'dépend d’un choix ou d’un prestataire qui n’est pas encore arrêté.', classes: 'border-dashed border-accent text-ink' },
 };
 
@@ -43,16 +36,16 @@ const rubriques: Rubrique[] = [
 		blocs: [
 			{
 				paragraphs: [
-					'Cette politique explique comment des données personnelles sont ou pourraient être traitées dans le cadre du site de WH Studio, un projet de studio digital indépendant en Wallonie (Belgique), en cours de préparation. Elle s’inspire des principes du Règlement général sur la protection des données (RGPD).',
+					'Cette politique explique comment des données personnelles sont traitées dans le cadre du site de WH Studio, agence digitale, créative et audiovisuelle active principalement à Namur et en Wallonie (Belgique). Elle s’inspire des principes du Règlement général sur la protection des données (RGPD).',
 					'Le responsable du traitement est la personne ou l’entité qui décide pourquoi et comment les données sont traitées. Son identité sera précisée ci-dessous dès que le statut juridique de WH Studio sera confirmé.',
 				],
 				fields: [
 					{ label: 'Nom commercial', value: 'WH Studio' },
-					{ label: 'Nom ou dénomination du responsable' },
-					{ label: 'Statut ou forme juridique' },
-					{ label: 'Numéro d’entreprise (BCE)' },
+					{ label: 'Nom ou dénomination du responsable', value: site.legalName },
+					{ label: 'Statut ou forme juridique', value: site.legalForm },
+					{ label: 'Numéro d’entreprise (BCE)', value: site.bce },
 					{ label: 'Adresse' },
-					{ label: 'E-mail pour les questions de confidentialité' },
+					{ label: 'E-mail pour les questions de confidentialité', value: site.email },
 					{ label: 'Délégué à la protection des données, s’il en est désigné un' },
 				],
 			},
@@ -64,8 +57,15 @@ const rubriques: Rubrique[] = [
 		blocs: [
 			{
 				statut: 'constate',
-				heading: 'Par le code du site',
-				paragraphs: ['Le site ne comporte actuellement ni formulaire, ni compte utilisateur, ni script de mesure d’audience. Son code ne collecte donc aucune donnée saisie par les visiteurs.'],
+				heading: 'Par le formulaire de contact',
+				paragraphs: ['Le site comporte un formulaire de demande de projet. Il ne comporte ni compte utilisateur, ni script de mesure d’audience. Lorsque vous envoyez le formulaire, les données suivantes sont transmises :'],
+				items: [
+					'nom et prénom, adresse e-mail (obligatoires) ;',
+					'nom de l’entreprise et numéro de téléphone (facultatifs) ;',
+					'prestations souhaitées et budget approximatif (budget facultatif) ;',
+					'description du projet ;',
+					'votre confirmation d’avoir lu la présente politique.',
+				],
 			},
 			{
 				statut: 'aConfirmer',
@@ -73,16 +73,9 @@ const rubriques: Rubrique[] = [
 				paragraphs: ['Une fois le site en ligne, son hébergeur pourrait enregistrer des journaux techniques, par exemple l’adresse IP, la date et l’heure de la requête, la page demandée et le type de navigateur. Leur existence et leur contenu seront à confirmer lorsque l’hébergeur sera choisi.'],
 			},
 			{
-				statut: 'prevu',
-				heading: 'Données des futures demandes',
-				paragraphs: ['Si un formulaire de contact ou une réservation d’appel sont mis en service, les données suivantes pourraient être demandées. La liste définitive sera arrêtée à ce moment-là :'],
-				items: [
-					'nom et prénom ;',
-					'adresse e-mail et, éventuellement, numéro de téléphone ;',
-					'nom de l’entreprise ou de l’organisation, le cas échéant ;',
-					'description du projet et contenu du message ;',
-					'date et heure de l’appel réservé.',
-				],
+				statut: 'constate',
+				heading: 'Protection contre les envois abusifs',
+				paragraphs: ['Pour limiter les envois automatisés, le serveur conserve temporairement en mémoire l’adresse IP de l’expéditeur et l’heure de ses envois, pendant dix minutes au plus. Ces informations ne sont ni enregistrées dans une base de données, ni transmises.'],
 			},
 		],
 	},
@@ -92,7 +85,7 @@ const rubriques: Rubrique[] = [
 		blocs: [
 			{
 				paragraphs: [
-					'Aucune finalité ci-dessous ne correspond à une collecte réalisée par le code actuel du site. Les bases juridiques indiquées sont des hypothèses de travail, à valider pour chaque traitement réellement mis en place. Aucun consentement n’a été recueilli à ce jour via ce site.',
+					'Les bases juridiques indiquées sont des hypothèses de travail, à valider pour chaque traitement réellement mis en place.',
 				],
 			},
 			{
@@ -104,7 +97,7 @@ const rubriques: Rubrique[] = [
 				],
 			},
 			{
-				statut: 'prevu',
+				statut: 'constate',
 				heading: 'Réponse aux demandes de contact et de devis',
 				fields: [
 					{ label: 'Finalité', value: 'Répondre à une demande et préparer un éventuel devis.' },
@@ -143,15 +136,18 @@ const rubriques: Rubrique[] = [
 		blocs: [
 			{
 				statut: 'constate',
-				paragraphs: ['Aucun formulaire n’est présent sur le site à ce jour. Les boutons « Parlons de votre projet » et « Demander un devis » n’envoient aucune donnée.'],
+				paragraphs: ['Le formulaire de la page Contact est vérifié par le serveur du site, puis transmis par e-mail à WH Studio. Les informations ne sont pas enregistrées dans une base de données par le site.'],
+				fields: [
+					{ label: 'Champs obligatoires', value: 'Nom et prénom, adresse e-mail, prestations souhaitées, description du projet, confirmation de lecture de cette politique.' },
+					{ label: 'Champs facultatifs', value: 'Entreprise, téléphone, budget approximatif.' },
+					{ label: 'Conséquence d’un champ obligatoire non rempli', value: 'La demande ne peut pas être envoyée ; le formulaire indique le champ à compléter.' },
+				],
 			},
 			{
-				statut: 'prevu',
-				paragraphs: ['Lorsqu’un formulaire sera en service, cette rubrique précisera les informations suivantes :'],
+				statut: 'aConfirmer',
+				paragraphs: ['L’envoi de l’e-mail est prévu via le service Resend. Ce choix et les informations ci-dessous sont à confirmer avant l’activation du formulaire.'],
 				fields: [
-					{ label: 'Champs obligatoires et facultatifs' },
-					{ label: 'Conséquence d’un champ non rempli' },
-					{ label: 'Outil de réception des messages' },
+					{ label: 'Outil de réception des messages', value: 'Resend (envoi), puis boîte de réception de WH Studio. À confirmer.' },
 					{ label: 'Personnes ayant accès aux demandes' },
 				],
 			},
@@ -190,9 +186,9 @@ const rubriques: Rubrique[] = [
 				statut: 'aConfirmer',
 				paragraphs: ['Aucun prestataire n’est encore confirmé. Seuls ceux qui seront réellement utilisés resteront dans cette liste.'],
 				fields: [
-					{ label: 'Hébergeur du site' },
+					{ label: 'Hébergeur du site', value: site.host.name },
+					{ label: 'Service d’envoi des e-mails du formulaire', value: 'Resend, à confirmer' },
 					{ label: 'Service de messagerie' },
-					{ label: 'Service de formulaire' },
 					{ label: 'Service de réservation d’appels' },
 					{ label: 'Outil de mesure d’audience, s’il y en a un' },
 					{ label: 'Comptabilité et autres prestataires' },
@@ -210,7 +206,7 @@ const rubriques: Rubrique[] = [
 			{
 				statut: 'aConfirmer',
 				paragraphs: [
-					'Le code actuel du site n’envoie aucune donnée vers un service tiers. Un transfert hors de l’Espace économique européen ne peut toutefois être ni confirmé ni exclu tant que les prestataires, dont l’hébergeur, ne sont pas choisis.',
+					'Une fois activé, le formulaire transmet les demandes au service d’envoi d’e-mails retenu. Si ce service ou l’hébergeur traite des données hors de l’Espace économique européen, le pays et les garanties applicables seront indiqués ici avant l’activation.',
 					'Si un transfert a lieu, cette rubrique indiquera le pays concerné et la garantie applicable, par exemple une décision d’adéquation de la Commission européenne ou des clauses contractuelles types.',
 				],
 				fields: [
@@ -243,7 +239,7 @@ const rubriques: Rubrique[] = [
 		blocs: [
 			{
 				statut: 'constate',
-				paragraphs: ['Le site est actuellement composé de pages statiques, sans compte utilisateur ni formulaire, ce qui limite les données qu’il traite. Aucun système n’offre toutefois une sécurité absolue.'],
+				paragraphs: ['Le site est composé de pages statiques et d’une seule page traitée par le serveur, le formulaire de contact. Il n’a pas de compte utilisateur. Les envois sont vérifiés côté serveur, protégés contre les envois automatisés et la page n’est pas mise en cache. Aucun système n’offre toutefois une sécurité absolue.'],
 			},
 			{
 				statut: 'aConfirmer',
@@ -278,7 +274,7 @@ const rubriques: Rubrique[] = [
 				paragraphs: [
 					'Une réponse doit en principe vous être apportée dans un délai d’un mois à compter de la réception de la demande. Ce délai peut être prolongé de deux mois si la demande est complexe ou si les demandes sont nombreuses ; cette prolongation vous serait alors annoncée dans le premier mois. En cas de doute raisonnable sur votre identité, des informations complémentaires peuvent vous être demandées.',
 				],
-				fields: [{ label: 'Contact pour exercer vos droits' }],
+				fields: [{ label: 'Contact pour exercer vos droits', value: site.email }],
 			},
 		],
 	},
@@ -308,10 +304,10 @@ const rubriques: Rubrique[] = [
 				paragraphs: [`Constat établi à partir du code du site le ${dateVerification}. Il ne couvre pas les éléments que pourrait ajouter un hébergeur et devra être refait sur le site en ligne.`],
 				fields: [
 					{ label: 'Cookies', value: 'Aucun cookie déposé par le code du site.' },
-					{ label: 'Stockage local du navigateur', value: 'Aucune utilisation de localStorage, de sessionStorage ni d’IndexedDB.' },
+					{ label: 'Stockage local du navigateur', value: 'Uniquement sur la page de la roue (/roue/) : le résultat du tirage est enregistré dans le navigateur (localStorage) pour n’autoriser qu’un seul tour. Il ne quitte pas l’appareil et n’est transmis à personne. Aucun autre stockage n’est utilisé.' },
 					{ label: 'Mesure d’audience', value: 'Aucun outil présent.' },
 					{ label: 'Contenus tiers intégrés', value: 'Aucune vidéo, carte, police ou script chargés depuis un service tiers.' },
-					{ label: 'JavaScript', value: 'Un seul script, pour ouvrir et fermer le menu sur mobile. Il n’enregistre aucune donnée.' },
+					{ label: 'JavaScript', value: 'Des scripts d’interface : menu mobile, apparitions au défilement, filtres des réalisations, simulateurs et aide à la saisie du formulaire. Ils n’enregistrent aucune donnée dans le navigateur.' },
 				],
 			},
 			{
@@ -337,83 +333,69 @@ const rubriques: Rubrique[] = [
 ];
 ---
 
-<BaseLayout title={title} description={description} base="/">
-	<main class="mx-auto w-full max-w-7xl flex-1 px-6 pt-10 pb-20 md:px-10 md:pt-14 md:pb-28">
-		<a class="nav-link inline-block py-2 text-sm" href="/"><span aria-hidden="true">← </span>Retour à l’accueil</a>
+<LegalLayout title={title} description={description} heading="Politique de confidentialité" path="/politique-de-confidentialite/">
+	<Fragment slot="intro">
+		Ce document de travail sera complété et vérifié avant la mise en ligne publique du site ; il ne constitue ni un avis juridique, ni une garantie de conformité.
+	</Fragment>
 
-		<h1 class="mt-8 font-serif text-[clamp(2.25rem,6vw,5rem)] leading-[1.05] tracking-tight text-balance">Politique de confidentialité</h1>
-		<p class="mt-8 max-w-2xl text-lg leading-relaxed text-ink/80">
-			WH Studio est en cours de préparation. Ce document de travail sera complété et vérifié avant la mise en ligne publique du site ; il ne constitue ni un avis juridique, ni une garantie de conformité.
-		</p>
+	<div class="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-x-8">
+		<nav aria-labelledby="sommaire-titre" class="lg:col-span-7">
+			<h2 id="sommaire-titre" class="t-h3">Sommaire</h2>
+			<ol class="mt-4">
+				{rubriques.map(({ id, title }, index) => (
+					<li class="flex gap-2">
+						<span aria-hidden="true" class="w-7 shrink-0 py-2 text-sm leading-6 text-ink-mute">{index + 1}.</span>
+						<a class="nav-link py-2 text-sm leading-6" href={`#${id}`}>{title}</a>
+					</li>
+				))}
+			</ol>
+		</nav>
 
-		<div class="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-x-8">
-			<nav aria-labelledby="sommaire-titre" class="lg:col-span-7">
-				<h2 id="sommaire-titre" class="font-serif text-3xl leading-tight">Sommaire</h2>
-				<ol class="mt-4">
-					{rubriques.map(({ id, title }, index) => (
-						<li class="flex gap-2">
-							<span aria-hidden="true" class="w-7 shrink-0 py-2 text-sm leading-6 text-ink/70">{index + 1}.</span>
-							<a class="nav-link py-2 text-sm leading-6" href={`#${id}`}>{title}</a>
-						</li>
-					))}
-				</ol>
-			</nav>
-
-			<div class="lg:col-span-5">
-				<h2 class="font-serif text-3xl leading-tight">Lire les statuts</h2>
-				<ul class="mt-6 space-y-5">
-					{Object.values(statuts).map(({ label, definition, classes }) => (
-						<li>
-							<span class:list={['inline-block rounded border px-2 py-0.5 text-sm', classes]}>{label}</span>
-							<p class="mt-1.5 text-sm leading-relaxed text-ink/80">{definition}</p>
-						</li>
-					))}
-				</ul>
-			</div>
+		<div class="lg:col-span-5">
+			<h2 class="t-h3">Lire les statuts</h2>
+			<ul class="mt-6 space-y-5">
+				{Object.values(statuts).map(({ label, definition, classes }) => (
+					<li>
+						<span class:list={['inline-block rounded border px-2 py-0.5 text-sm', classes]}>{label}</span>
+						<p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{definition}</p>
+					</li>
+				))}
+			</ul>
 		</div>
+	</div>
 
-		<div class="mt-14 md:mt-20">
-			{rubriques.map(({ id, title, blocs }, index) => (
-				<section id={id} class="scroll-mt-4 border-t border-ink/15 py-10 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:py-12">
-					<h2 class="font-serif text-3xl leading-tight text-balance lg:col-span-4">{index + 1}. {title}</h2>
+	<div class="mt-14 md:mt-20">
+		{rubriques.map(({ id, title, blocs }, index) => (
+			<section id={id} class="scroll-mt-4 border-t border-line py-10 lg:grid lg:grid-cols-12 lg:gap-x-8 lg:py-12">
+				<h2 class="t-h3 lg:col-span-4">{index + 1}. {title}</h2>
 
-					<div class="mt-6 max-w-3xl space-y-8 lg:col-span-8 lg:mt-0">
-						{blocs.map(({ statut, heading, paragraphs, items, fields }) => (
-							<div>
-								{statut && (
-									<p class="mb-3"><span class:list={['inline-block rounded border px-2 py-0.5 text-sm', statuts[statut].classes]}>{statuts[statut].label}</span></p>
-								)}
-								{heading && <h3 class="mb-3 font-medium">{heading}</h3>}
+				<div class="mt-6 max-w-3xl space-y-8 lg:col-span-8 lg:mt-0">
+					{blocs.map(({ statut, heading, paragraphs, items, fields }) => (
+						<div>
+							{statut && (
+								<p class="mb-3"><span class:list={['inline-block rounded border px-2 py-0.5 text-sm', statuts[statut].classes]}>{statuts[statut].label}</span></p>
+							)}
+							{heading && <h3 class="mb-3 font-medium">{heading}</h3>}
 
-								{paragraphs?.map((paragraph) => (
-									<p class="mb-4 leading-relaxed text-ink/80 last:mb-0">{paragraph}</p>
-								))}
+							{paragraphs?.map((paragraph) => (
+								<p class="mb-4 leading-relaxed text-ink-soft last:mb-0">{paragraph}</p>
+							))}
 
-								{items && (
-									<ul class="mt-4 list-disc space-y-1.5 pl-5 leading-relaxed text-ink/80 marker:text-accent">
-										{items.map((item) => <li>{item}</li>)}
-									</ul>
-								)}
+							{items && (
+								<ul class="mt-4 list-disc space-y-1.5 pl-5 leading-relaxed text-ink-soft marker:text-accent">
+									{items.map((item) => <li>{item}</li>)}
+								</ul>
+							)}
 
-								{fields && (
-									<dl class:list={['divide-y divide-ink/10', { 'mt-6': paragraphs }]}>
-										{fields.map(({ label, value }) => (
-											<div class="flex flex-col items-start gap-1 py-3 first:pt-0 last:pb-0 sm:grid sm:grid-cols-[14rem_1fr] sm:items-baseline sm:gap-4">
-												<dt class="text-sm font-medium">{label}</dt>
-												<dd class="min-w-0 wrap-break-word">
-													{value ?? (
-														<span class="inline-block rounded border border-dashed border-accent px-2 py-0.5 text-sm">À compléter avant publication</span>
-													)}
-												</dd>
-											</div>
-										))}
-									</dl>
-								)}
-							</div>
-						))}
-					</div>
-				</section>
-			))}
-		</div>
-	</main>
-</BaseLayout>
+							{fields && <FieldList fields={fields} class={paragraphs && 'mt-6'} />}
+						</div>
+					))}
+				</div>
+			</section>
+		))}
+	</div>
+
+	<p class="mt-12 border-t border-ink pt-6">
+		<a class="link-arrow" href="/roue/">Tourner la roue</a>
+	</p>
+</LegalLayout>

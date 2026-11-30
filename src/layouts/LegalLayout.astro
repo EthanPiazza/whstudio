@@ -1,0 +1,22 @@
+---
+import Breadcrumbs from '../components/blocks/Breadcrumbs.astro';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	heading: string;
+	path: string;
+}
+
+const { title, description, heading, path } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+	<div class="shell pt-8 pb-section md:pt-10">
+		<Breadcrumbs items={[{ name: 'Accueil', href: '/' }, { name: heading, href: path }]} />
+		<h1 class="t-h1 mt-12 md:mt-20">{heading}</h1>
+		<p class="t-lead measure mt-8"><slot name="intro" /></p>
+		<slot />
+	</div>
+</BaseLayout>

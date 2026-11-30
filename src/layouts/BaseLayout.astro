@@ -1,35 +1,94 @@
 ---
 import { Font } from 'astro:assets';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import ScrollReveal from '../components/ScrollReveal.astro';
+import Footer from '../components/layout/Footer.astro';
+import Header from '../components/layout/Header.astro';
+import { organizationSchema } from '../lib/schema';
 import '../styles/global.css';
 
 interface Props {
 	title: string;
 	description: string;
-	base?: string;
+	shareImage?: string;
+	shareImageAlt?: string;
+	noindex?: boolean;
+	schema?: Record<string, unknown>[];
 }
 
-const { title, description, base } = Astro.props;
+const {
+	title,
+	description,
+	shareImage = '/og-image.png',
+	shareImageAlt = 'WH Studio — sites internet, photographie, drone et communication digitale à Namur.',
+	noindex = false,
+	schema = [],
+} = Astro.props;
+
+if (!Astro.site) throw new Error('`site` doit être défini dans astro.config.mjs.');
+
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site).href;
+const shareImageUrl = new URL(shareImage, Astro.site).href;
+const jsonLd = [organizationSchema(Astro.site), ...schema];
 ---
 
-<html lang="fr" class="motion-safe:scroll-smooth">
+<!doctype html>
+<html lang="fr-BE">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="generator" content={Astro.generator} />
+		<script is:inline>document.documentElement.classList.add('js');</script>
 		<title>{title}</title>
 		<meta name="description" content={description} />
+		{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<meta name="theme-color" content="#f5f1ea" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="WH Studio" />
+		<meta property="og:locale" content="fr_BE" />
+		<meta property="og:url" content={canonicalUrl} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={shareImageUrl} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={shareImageAlt} />
+		<meta name="twitter:card" content="summary_large_image" />
+
 		<Font cssVariable="--font-dm-serif" preload />
 		<Font cssVariable="--font-dm-sans" preload />
-		<ScrollReveal />
+		<script type="application/ld+json" set:html={JSON.stringify(jsonLd.length === 1 ? jsonLd[0] : jsonLd)} />
 	</head>
 	<body class="flex min-h-svh flex-col bg-cream font-sans text-ink antialiased">
-		<Header base={base} />
-		<slot />
+		<a href="#contenu" class="sr-only z-50 bg-ink px-4 py-3 text-cream focus:not-sr-only focus:fixed focus:top-3 focus:left-3">Aller au contenu</a>
+		<Header />
+		<main id="contenu" class="flex-1">
+			<slot />
+		</main>
 		<Footer />
 	</body>
 </html>
+
+<script>
+	const targets = document.querySelectorAll<HTMLElement>('.reveal, .reveal-media');
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	if (reduce || !('IntersectionObserver' in window)) {
+		targets.forEach((target) => target.classList.add('is-in'));
+	} else {
+		const observer = new IntersectionObserver(
+			(entries) => {
+				entries.forEach((entry) => {
+					if (!entry.isIntersecting) return;
+					entry.target.classList.add('is-in');
+					observer.unobserve(entry.target);
+				});
+			},
+			{ rootMargin: '0px 0px -8% 0px' },
+		);
+		targets.forEach((target) => observer.observe(target));
+	}
+</script>
