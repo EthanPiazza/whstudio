@@ -1,11 +1,19 @@
-// Envoi des demandes de contact via l'API Resend (https://resend.com). Aucun envoi n'est simulé.
-import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL, RESEND_API_KEY } from 'astro:env/server';
+// Envoi des demandes de contact via Cloudflare Email Service (binding `EMAIL`, voir wrangler.jsonc). Aucun envoi n'est simulé.
+import { CONTACT_FROM_EMAIL, CONTACT_TO_EMAIL } from 'astro:env/server';
+import { env } from 'cloudflare:workers';
 import { type ContactValues, serviceLabel } from './contact';
 
-export const isMailConfigured = () => Boolean(RESEND_API_KEY && CONTACT_TO_EMAIL && CONTACT_FROM_EMAIL);
+export type SendEmail = {
+	send(message: { to: string; from: string | { email: string; name: string }; replyTo?: string; subject: string; text: string }): Promise<{ messageId: string }>;
+};
+
+const mailer = () => env.EMAIL;
+
+export const isMailConfigured = () => Boolean(mailer() && CONTACT_TO_EMAIL && CONTACT_FROM_EMAIL);
 
 export const sendContactEmail = async (values: ContactValues) => {
-	if (!isMailConfigured()) return { ok: false as const, reason: 'not-configured' as const };
+	const email = mailer();
+	if (!email || !CONTACT_TO_EMAIL || !CONTACT_FROM_EMAIL) return { ok: false as const, reason: 'not-configured' as const };
 
 	const lines = [
 		`Nom : ${values.name}`,
@@ -19,25 +27,17 @@ export const sendContactEmail = async (values: ContactValues) => {
 	];
 
 	try {
-		const response = await fetch('https://api.resend.com/emails', {
-			method: 'POST',
-			headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-			body: JSON.stringify({
-				from: CONTACT_FROM_EMAIL,
-				to: [CONTACT_TO_EMAIL],
-				reply_to: values.email,
-				subject: `Demande de projet — ${values.name}`,
-				text: lines.join('\n'),
-			}),
-			signal: AbortSignal.timeout(10_000),
+		await email.send({
+			to: CONTACT_TO_EMAIL,
+			from: { email: CONTACT_FROM_EMAIL, name: 'Site WH Studio' },
+			replyTo: values.email,
+			subject: `Demande de projet — ${values.name}`,
+			text: lines.join('\n'),
 		});
-		if (!response.ok) {
-			console.error(`[contact] Resend a répondu ${response.status}`);
-			return { ok: false as const, reason: 'failed' as const };
-		}
 		return { ok: true as const };
 	} catch (error) {
-		console.error('[contact] Envoi impossible', error);
+		const code = (error as { code?: string }).code ?? 'inconnu';
+		console.error(`[contact] Envoi impossible (${code})`, error);
 		return { ok: false as const, reason: 'failed' as const };
 	}
 };

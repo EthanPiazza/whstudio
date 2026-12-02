@@ -1,26 +1,20 @@
 ---
 /*
- * ⚠️ Base de travail, pas un avis juridique : à faire vérifier avant publication.
- * `statut` d'un bloc : 'constate', 'prevu' ou 'aConfirmer'.
- * Après tout ajout (formulaire, Google, mesure d'audience, hébergeur) : revoir les blocs et `dateVerification`.
+ * À relire à chaque changement de prestataire, de formulaire, de script ou de cookie.
+ * Ne décrire que des traitements réellement en place.
  */
 import FieldList from '../components/ui/FieldList.astro';
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { site } from '../config/site';
 
 const title = 'Politique de confidentialité — WH Studio';
-const description = 'Politique de confidentialité du site WH Studio : données concernées, finalités, destinataires, durées de conservation et droits des personnes.';
+const description = 'Comment WH Studio traite vos données personnelles : site, formulaire de contact, prestations photo, vidéo et drone, durées de conservation et droits.';
 
-const dateVerification = '30 novembre 2026';
-
-const statuts = {
-	constate: { label: 'Constaté dans le code', definition: 'vérifié dans le code actuel du site.', classes: 'border-ink bg-ink text-cream' },
-	prevu: { label: 'Prévu, non actif', definition: 'envisagé, mais pas encore en service sur ce site.', classes: 'border-ink-mute text-ink' },
-	aConfirmer: { label: 'À confirmer', definition: 'dépend d’un choix ou d’un prestataire qui n’est pas encore arrêté.', classes: 'border-dashed border-accent text-ink' },
-};
+const dateMiseAJour = '2 décembre 2026';
+const address = site.address && `${site.address.street}, ${site.address.postalCode} ${site.address.city}, ${site.address.country}`;
+const email = site.email ?? 'l’adresse indiquée ci-dessus';
 
 type Bloc = {
-	statut?: keyof typeof statuts;
 	heading?: string;
 	paragraphs?: string[];
 	items?: string[];
@@ -32,186 +26,169 @@ type Rubrique = { id: string; title: string; blocs: Bloc[] };
 const rubriques: Rubrique[] = [
 	{
 		id: 'responsable',
-		title: 'Introduction et responsable du traitement',
+		title: 'Responsable du traitement',
 		blocs: [
 			{
 				paragraphs: [
-					'Cette politique explique comment des données personnelles sont traitées dans le cadre du site de WH Studio, agence digitale, créative et audiovisuelle active principalement à Namur et en Wallonie (Belgique). Elle s’inspire des principes du Règlement général sur la protection des données (RGPD).',
-					'Le responsable du traitement est la personne ou l’entité qui décide pourquoi et comment les données sont traitées. Son identité sera précisée ci-dessous dès que le statut juridique de WH Studio sera confirmé.',
+					`Cette politique explique quelles données personnelles ${site.name} traite, pour quelles raisons, pendant combien de temps et comment exercer vos droits. Elle s’applique au site, aux demandes de contact et aux prestations réalisées pour nos clients : création web, photographie, drone et audiovisuel, marketing et communication.`,
+					`Le responsable du traitement est ${site.legalName}, indépendant en personne physique, qui exerce sous le nom commercial ${site.name}.`,
 				],
 				fields: [
-					{ label: 'Nom commercial', value: 'WH Studio' },
-					{ label: 'Nom ou dénomination du responsable', value: site.legalName },
-					{ label: 'Statut ou forme juridique', value: site.legalForm },
+					{ label: 'Responsable du traitement', value: site.legalName },
+					{ label: 'Nom commercial', value: site.name },
 					{ label: 'Numéro d’entreprise (BCE)', value: site.bce },
-					{ label: 'Adresse' },
-					{ label: 'E-mail pour les questions de confidentialité', value: site.email },
-					{ label: 'Délégué à la protection des données, s’il en est désigné un' },
+					{ label: 'Adresse', value: address },
+					{ label: 'E-mail', value: site.email },
+					{ label: 'Téléphone', value: site.phone },
+					{ label: 'Délégué à la protection des données', value: `Aucun délégué n’a été désigné. Vos questions sont traitées directement par ${site.legalName}.` },
 				],
 			},
 		],
 	},
 	{
 		id: 'donnees',
-		title: 'Données personnelles collectées',
+		title: 'Données que nous traitons',
 		blocs: [
 			{
-				statut: 'constate',
-				heading: 'Par le formulaire de contact',
-				paragraphs: ['Le site comporte un formulaire de demande de projet. Il ne comporte ni compte utilisateur, ni script de mesure d’audience. Lorsque vous envoyez le formulaire, les données suivantes sont transmises :'],
-				items: [
-					'nom et prénom, adresse e-mail (obligatoires) ;',
-					'nom de l’entreprise et numéro de téléphone (facultatifs) ;',
-					'prestations souhaitées et budget approximatif (budget facultatif) ;',
-					'description du projet ;',
-					'votre confirmation d’avoir lu la présente politique.',
+				heading: 'Lorsque vous consultez le site',
+				paragraphs: [
+					'Notre hébergeur, Cloudflare, reçoit votre adresse IP et des informations techniques (navigateur, page demandée, date et heure) pour vous afficher les pages et protéger le site contre les attaques. Le site ne dépose aucun cookie, n’utilise aucun outil de mesure d’audience et ne vous demande de créer aucun compte.',
 				],
 			},
 			{
-				statut: 'aConfirmer',
-				heading: 'Données techniques de connexion',
-				paragraphs: ['Une fois le site en ligne, son hébergeur pourrait enregistrer des journaux techniques, par exemple l’adresse IP, la date et l’heure de la requête, la page demandée et le type de navigateur. Leur existence et leur contenu seront à confirmer lorsque l’hébergeur sera choisi.'],
+				heading: 'Lorsque vous utilisez le formulaire de contact',
+				items: [
+					'nom et prénom, adresse e-mail, prestations souhaitées et description du projet (obligatoires) ;',
+					'entreprise, téléphone et budget approximatif (facultatifs).',
+				],
+				paragraphs: [
+					'Pour limiter les envois abusifs, le serveur garde aussi en mémoire l’adresse IP de l’expéditeur et l’heure de ses envois, pendant dix minutes au plus.',
+				],
 			},
 			{
-				statut: 'constate',
-				heading: 'Protection contre les envois abusifs',
-				paragraphs: ['Pour limiter les envois automatisés, le serveur conserve temporairement en mémoire l’adresse IP de l’expéditeur et l’heure de ses envois, pendant dix minutes au plus. Ces informations ne sont ni enregistrées dans une base de données, ni transmises.'],
+				heading: 'Lorsque nous échangeons ou travaillons ensemble',
+				paragraphs: [
+					'Vos coordonnées, le contenu de nos échanges par e-mail, WhatsApp ou SMS, les informations utiles au devis et, le cas échéant, à la facturation, ainsi que les fichiers produits pour vous : photos, vidéos, images aériennes, textes et éléments de site.',
+				],
 			},
 		],
 	},
 	{
 		id: 'finalites',
-		title: 'Finalités et bases juridiques des traitements',
+		title: 'Finalités et bases juridiques',
 		blocs: [
 			{
-				paragraphs: [
-					'Les bases juridiques indiquées sont des hypothèses de travail, à valider pour chaque traitement réellement mis en place.',
+				paragraphs: ['Chaque traitement repose sur l’une des bases prévues par l’article 6 du Règlement général sur la protection des données (RGPD).'],
+			},
+			{
+				heading: 'Afficher le site et le protéger',
+				fields: [{ label: 'Base juridique', value: 'Notre intérêt légitime à proposer un site fiable et sécurisé (article 6.1.f).' }],
+			},
+			{
+				heading: 'Répondre à votre demande et préparer un devis',
+				fields: [
+					{ label: 'Base juridique', value: 'Les mesures précontractuelles prises à votre demande (article 6.1.b). Si vous nous écrivez au nom d’une entreprise, notre intérêt légitime à répondre aux demandes professionnelles (article 6.1.f).' },
 				],
 			},
 			{
-				statut: 'aConfirmer',
-				heading: 'Fonctionnement et sécurité du site',
-				fields: [
-					{ label: 'Finalité', value: 'Afficher le site et en assurer la sécurité, via les journaux techniques éventuels de l’hébergeur.' },
-					{ label: 'Base juridique envisagée', value: 'Intérêt légitime (article 6.1.f du RGPD), à valider.' },
-				],
+				heading: 'Réaliser la prestation et livrer les fichiers',
+				fields: [{ label: 'Base juridique', value: 'L’exécution du contrat conclu avec vous (article 6.1.b).' }],
 			},
 			{
-				statut: 'constate',
-				heading: 'Réponse aux demandes de contact et de devis',
-				fields: [
-					{ label: 'Finalité', value: 'Répondre à une demande et préparer un éventuel devis.' },
-					{ label: 'Base juridique envisagée', value: 'Mesures précontractuelles prises à la demande de la personne (article 6.1.b du RGPD) ou intérêt légitime (article 6.1.f), à valider.' },
-				],
+				heading: 'Facturer et tenir la comptabilité',
+				fields: [{ label: 'Base juridique', value: 'Le respect de nos obligations légales, notamment comptables et fiscales (article 6.1.c).' }],
 			},
 			{
-				statut: 'prevu',
-				heading: 'Réservation d’appels',
-				fields: [
-					{ label: 'Finalité', value: 'Planifier et tenir un appel demandé par la personne.' },
-					{ label: 'Base juridique envisagée', value: 'Mesures précontractuelles (article 6.1.b du RGPD), à valider.' },
-				],
+				heading: 'Présenter nos réalisations dans notre portfolio',
+				fields: [{ label: 'Base juridique', value: 'Votre consentement et, pour toute personne reconnaissable, le sien (article 6.1.a). Ce consentement peut être retiré à tout moment.' }],
 			},
 			{
-				statut: 'prevu',
-				heading: 'Exécution des prestations et obligations légales',
-				fields: [
-					{ label: 'Finalité', value: 'Gérer une prestation convenue et respecter les obligations comptables et fiscales qui en découlent.' },
-					{ label: 'Base juridique envisagée', value: 'Exécution du contrat (article 6.1.b du RGPD) et obligation légale (article 6.1.c), à valider.' },
-				],
-			},
-			{
-				statut: 'prevu',
-				heading: 'Mesure d’audience',
-				fields: [
-					{ label: 'Finalité', value: 'Comprendre la fréquentation du site, uniquement si un outil est ajouté.' },
-					{ label: 'Base juridique envisagée', value: 'À déterminer selon l’outil retenu ; le consentement peut être requis.' },
-				],
+				heading: 'Défendre nos droits en cas de litige',
+				fields: [{ label: 'Base juridique', value: 'Notre intérêt légitime à établir, exercer ou défendre nos droits (article 6.1.f).' }],
 			},
 		],
 	},
 	{
 		id: 'formulaire',
-		title: 'Formulaire de contact et demandes de devis',
+		title: 'Formulaire de contact',
 		blocs: [
 			{
-				statut: 'constate',
-				paragraphs: ['Le formulaire de la page Contact est vérifié par le serveur du site, puis transmis par e-mail à WH Studio. Les informations ne sont pas enregistrées dans une base de données par le site.'],
-				fields: [
-					{ label: 'Champs obligatoires', value: 'Nom et prénom, adresse e-mail, prestations souhaitées, description du projet, confirmation de lecture de cette politique.' },
-					{ label: 'Champs facultatifs', value: 'Entreprise, téléphone, budget approximatif.' },
-					{ label: 'Conséquence d’un champ obligatoire non rempli', value: 'La demande ne peut pas être envoyée ; le formulaire indique le champ à compléter.' },
-				],
-			},
-			{
-				statut: 'aConfirmer',
-				paragraphs: ['L’envoi de l’e-mail est prévu via le service Resend. Ce choix et les informations ci-dessous sont à confirmer avant l’activation du formulaire.'],
-				fields: [
-					{ label: 'Outil de réception des messages', value: 'Resend (envoi), puis boîte de réception de WH Studio. À confirmer.' },
-					{ label: 'Personnes ayant accès aux demandes' },
+				paragraphs: [
+					`Votre demande est vérifiée par le serveur du site, puis envoyée par e-mail, via le service d’envoi de Cloudflare, à l’adresse ${email}, hébergée chez OVHcloud. Le site ne l’enregistre dans aucune base de données. Seul ${site.legalName} lit les demandes reçues.`,
+					'Sans les champs obligatoires, la demande ne peut pas être envoyée : le formulaire indique alors ce qu’il manque. Le lien vers cette politique, placé sous le formulaire, sert à vous informer ; l’envoi de votre demande ne constitue pas un consentement au sens du RGPD, puisque le traitement repose sur votre demande elle-même.',
+					'Cloudflare conserve un journal technique de chaque envoi (date, adresse IP, éventuel message d’erreur), sans le contenu de votre demande.',
 				],
 			},
 		],
 	},
 	{
-		id: 'google',
-		title: 'Réservation d’appels et services Google',
+		id: 'images',
+		title: 'Photographie, vidéo et drone',
 		blocs: [
 			{
-				statut: 'constate',
+				heading: 'Personnes reconnaissables et droit à l’image',
 				paragraphs: [
-					'Aucune réservation en ligne ni aucun service Google Calendar n’est intégré au site à ce jour, et le site ne charge aucun script Google.',
-					'Les polices de caractères proviennent de Google Fonts, mais elles sont téléchargées lors de la construction du site, puis servies par le site lui-même. Le code actuel ne fait donc pas appel aux serveurs de Google pour les afficher.',
+					'Nos prestations peuvent montrer des personnes reconnaissables : employés, clients, invités, passants. En Belgique, l’image d’une personne ne peut être reproduite ni diffusée sans son accord (article XI.174 du Code de droit économique).',
+					'Pour une prise de vue commandée, le client décide de l’usage des images. Avant la séance, nous lui rappelons qu’il doit informer les personnes concernées et obtenir leur accord pour la diffusion prévue. Pour un mineur, cet accord est donné par ses parents ou son représentant légal.',
 				],
 			},
 			{
-				statut: 'prevu',
-				paragraphs: ['Si une réservation d’appel via Google Calendar est mise en service, cette rubrique sera complétée avant son activation :'],
-				fields: [
-					{ label: 'Service utilisé et mode d’intégration' },
-					{ label: 'Société fournissant le service' },
-					{ label: 'Rôle de cette société dans le traitement' },
-					{ label: 'Données transmises' },
-					{ label: 'Cookies ou traceurs déposés' },
-					{ label: 'Lien vers la politique du fournisseur' },
+				heading: 'Prises de vue par drone',
+				paragraphs: [
+					'Nos vols sont préparés pour éviter de filmer des personnes qui ne participent pas au tournage, ainsi que l’intérieur des propriétés voisines. Si une personne apparaît de façon reconnaissable sans avoir donné son accord, l’image est recadrée, floutée ou écartée avant toute diffusion.',
+				],
+			},
+			{
+				heading: 'Portfolio et réseaux sociaux',
+				paragraphs: [
+					'Nous ne publions une réalisation sur notre site ou nos réseaux sociaux qu’avec l’accord du client et, lorsque des personnes sont reconnaissables, de ces personnes. Si vous retirez votre accord, nous retirons l’image de nos publications dans les meilleurs délais ; les copies déjà partagées par des tiers échappent toutefois à notre contrôle.',
+				],
+			},
+			{
+				heading: 'Livraison et conservation des fichiers',
+				paragraphs: [
+					'Les fichiers sont livrés par WeTransfer ou Google Drive. Les fichiers bruts et les fichiers livrés sont conservés un an après la fin de la prestation, pour vous en fournir une copie si besoin, puis supprimés. Les images publiées dans notre portfolio restent en ligne tant que l’accord donné n’est pas retiré.',
 				],
 			},
 		],
 	},
 	{
 		id: 'destinataires',
-		title: 'Prestataires et destinataires des données',
+		title: 'Destinataires et prestataires',
 		blocs: [
 			{
-				statut: 'aConfirmer',
-				paragraphs: ['Aucun prestataire n’est encore confirmé. Seuls ceux qui seront réellement utilisés resteront dans cette liste.'],
+				paragraphs: [`Vos données ne sont ni vendues, ni louées. Au sein de ${site.name}, seul ${site.legalName} y a accès.`],
+			},
+			{
+				heading: 'Prestataires qui traitent des données pour notre compte',
 				fields: [
-					{ label: 'Hébergeur du site', value: site.host.name },
-					{ label: 'Service d’envoi des e-mails du formulaire', value: 'Resend, à confirmer' },
-					{ label: 'Service de messagerie' },
-					{ label: 'Service de réservation d’appels' },
-					{ label: 'Outil de mesure d’audience, s’il y en a un' },
-					{ label: 'Comptabilité et autres prestataires' },
+					{ label: 'Cloudflare, Inc.', value: 'Hébergement et protection du site, envoi des e-mails du formulaire.' },
+					{ label: 'OVH SAS (OVHcloud)', value: `Hébergement de la messagerie ${email}.` },
 				],
 			},
 			{
-				paragraphs: ['Des données peuvent aussi être communiquées à une autorité lorsque la loi l’impose.'],
+				heading: 'Services tiers utilisés pour nos échanges et nos fichiers',
+				paragraphs: ['Ces services traitent aussi certaines données pour leur propre compte, selon leurs propres conditions et politiques de confidentialité.'],
+				fields: [
+					{ label: 'Google (Google Drive)', value: 'Stockage, sauvegarde et partage de fichiers.' },
+					{ label: 'WeTransfer', value: 'Envoi de fichiers volumineux.' },
+					{ label: 'WhatsApp (Meta) et opérateurs téléphoniques', value: 'Messages et SMS, lorsque vous choisissez d’échanger par ces canaux.' },
+				],
+			},
+			{
+				paragraphs: ['Des données peuvent aussi être communiquées à une autorité lorsque la loi l’impose, par exemple à l’administration fiscale.'],
 			},
 		],
 	},
 	{
 		id: 'transferts',
-		title: 'Transferts éventuels de données hors Espace économique européen',
+		title: 'Transferts hors de l’Union européenne',
 		blocs: [
 			{
-				statut: 'aConfirmer',
-				paragraphs: [
-					'Une fois activé, le formulaire transmet les demandes au service d’envoi d’e-mails retenu. Si ce service ou l’hébergeur traite des données hors de l’Espace économique européen, le pays et les garanties applicables seront indiqués ici avant l’activation.',
-					'Si un transfert a lieu, cette rubrique indiquera le pays concerné et la garantie applicable, par exemple une décision d’adéquation de la Commission européenne ou des clauses contractuelles types.',
-				],
+				paragraphs: ['La messagerie OVHcloud est hébergée en France. D’autres services peuvent traiter des données aux États-Unis, avec les garanties suivantes :'],
 				fields: [
-					{ label: 'Prestataires et pays concernés' },
-					{ label: 'Garanties appliquées' },
+					{ label: 'Cloudflare', value: 'Clauses contractuelles types adoptées par la Commission européenne, intégrées à son accord de traitement des données.' },
+					{ label: 'Google et Meta (WhatsApp)', value: 'Cadre de protection des données UE – États-Unis (Data Privacy Framework), reconnu par une décision d’adéquation de la Commission européenne du 10 juillet 2023.' },
 				],
 			},
 		],
@@ -221,112 +198,101 @@ const rubriques: Rubrique[] = [
 		title: 'Durées de conservation',
 		blocs: [
 			{
-				statut: 'aConfirmer',
-				paragraphs: ['Les données ne doivent pas être conservées plus longtemps que nécessaire. Aucune durée n’a encore été fixée : chacune sera déterminée selon les traitements réellement mis en place et les obligations légales applicables.'],
 				fields: [
-					{ label: 'Journaux techniques de l’hébergeur' },
-					{ label: 'Demandes de contact et de devis sans suite' },
-					{ label: 'Réservations d’appels' },
-					{ label: 'Dossiers clients et pièces comptables' },
-					{ label: 'Données de mesure d’audience' },
+					{ label: 'Adresse IP utilisée contre les envois abusifs', value: 'Dix minutes au plus.' },
+					{ label: 'Journaux techniques du formulaire chez Cloudflare', value: 'Sept jours au plus.' },
+					{ label: 'Demandes et échanges sans suite', value: 'Trois ans après le dernier échange.' },
+					{ label: 'Dossier client (échanges, devis, contrat)', value: 'Durée de la relation, puis cinq ans.' },
+					{ label: 'Fichiers de prestation (bruts et livrés)', value: 'Un an après la fin de la prestation.' },
+					{ label: 'Factures et pièces comptables', value: 'Dix ans, comme l’impose la législation fiscale belge.' },
+					{ label: 'Images publiées dans le portfolio', value: 'Jusqu’au retrait de l’accord ou de la publication.' },
 				],
 			},
 		],
 	},
 	{
 		id: 'securite',
-		title: 'Sécurité des données',
+		title: 'Sécurité',
 		blocs: [
 			{
-				statut: 'constate',
-				paragraphs: ['Le site est composé de pages statiques et d’une seule page traitée par le serveur, le formulaire de contact. Il n’a pas de compte utilisateur. Les envois sont vérifiés côté serveur, protégés contre les envois automatisés et la page n’est pas mise en cache. Aucun système n’offre toutefois une sécurité absolue.'],
-			},
-			{
-				statut: 'aConfirmer',
-				paragraphs: ['Les mesures suivantes dépendent de l’hébergement et des outils retenus. Elles ne seront indiquées qu’une fois réellement en place.'],
-				fields: [
-					{ label: 'Connexion chiffrée (HTTPS) en production' },
-					{ label: 'Protection des comptes et des accès' },
-					{ label: 'Sauvegardes' },
-					{ label: 'Procédure en cas de violation de données' },
+				items: [
+					'site accessible en connexion chiffrée (HTTPS) et protégé par Cloudflare ;',
+					'aucun compte utilisateur ni base de données de demandes sur le site ;',
+					'formulaire vérifié côté serveur et protégé contre les envois automatisés ;',
+					'double authentification activée sur nos comptes OVHcloud, Cloudflare et Google ;',
+					'fichiers clients sauvegardés sur un disque externe et sur Google Drive.',
+				],
+				paragraphs: [
+					'Aucun système n’est infaillible. En cas de violation de données présentant un risque pour vos droits, nous la notifions à l’Autorité de protection des données dans les 72 heures et vous en informons directement si ce risque est élevé.',
 				],
 			},
 		],
 	},
 	{
 		id: 'droits',
-		title: 'Droits des personnes concernées et modalités d’exercice',
+		title: 'Vos droits',
 		blocs: [
 			{
-				paragraphs: ['Dans les conditions prévues par le RGPD, vous disposez des droits suivants sur vos données personnelles :'],
+				paragraphs: ['Vous pouvez à tout moment :'],
 				items: [
-					'droit d’accès et d’obtention d’une copie ;',
-					'droit de rectification ;',
-					'droit à l’effacement ;',
-					'droit à la limitation du traitement ;',
-					'droit à la portabilité ;',
-					'droit d’opposition, notamment à un traitement fondé sur l’intérêt légitime ;',
-					'droit de retirer à tout moment un consentement donné, sans remettre en cause les traitements déjà effectués ;',
-					'droit de ne pas faire l’objet d’une décision entièrement automatisée produisant des effets importants. Aucune décision de ce type n’est constatée dans le code actuel du site.',
+					'accéder à vos données et en obtenir une copie ;',
+					'les faire rectifier ou effacer ;',
+					'demander la limitation de leur traitement ;',
+					'recevoir les données que vous nous avez fournies dans un format courant (portabilité) ;',
+					'vous opposer à un traitement fondé sur notre intérêt légitime ;',
+					'retirer un consentement donné, notamment pour le portfolio, sans remettre en cause les traitements déjà effectués.',
 				],
 			},
 			{
 				paragraphs: [
-					'Une réponse doit en principe vous être apportée dans un délai d’un mois à compter de la réception de la demande. Ce délai peut être prolongé de deux mois si la demande est complexe ou si les demandes sont nombreuses ; cette prolongation vous serait alors annoncée dans le premier mois. En cas de doute raisonnable sur votre identité, des informations complémentaires peuvent vous être demandées.',
+					'Nous ne prenons aucune décision entièrement automatisée à votre sujet. Nous répondons dans un délai d’un mois, prolongeable de deux mois pour une demande complexe ; nous vous prévenons alors dans le premier mois. En cas de doute raisonnable sur votre identité, nous pouvons vous demander de la confirmer.',
 				],
-				fields: [{ label: 'Contact pour exercer vos droits', value: site.email }],
+				fields: [{ label: 'Pour exercer vos droits', value: site.email }],
 			},
 		],
 	},
 	{
 		id: 'reclamation',
-		title: 'Droit de réclamation auprès de l’Autorité de protection des données',
+		title: 'Réclamation',
 		blocs: [
 			{
 				paragraphs: [
-					'Si vous estimez que le traitement de vos données ne respecte pas la réglementation, vous pouvez introduire une plainte auprès de l’Autorité de protection des données (APD), l’autorité de contrôle belge. Pour une question relative à l’exercice de vos droits, l’APD demande de contacter d’abord le responsable du traitement.',
+					'Si vous estimez que vos données ne sont pas traitées correctement, vous pouvez introduire une plainte auprès de l’Autorité de protection des données (APD). Nous vous invitons à nous contacter d’abord : nous ferons le nécessaire pour répondre à votre demande.',
 				],
 				fields: [
-					{ label: 'Site officiel', value: 'www.autoriteprotectiondonnees.be' },
+					{ label: 'Site', value: 'www.autoriteprotectiondonnees.be' },
 					{ label: 'Adresse', value: 'Rue de la Presse 35, 1000 Bruxelles' },
 					{ label: 'E-mail', value: 'contact@apd-gba.be' },
-					{ label: 'Téléphone', value: '+32 (0)2 274 48 00' },
+					{ label: 'Téléphone', value: '+32 2 274 48 00' },
 				],
 			},
 		],
 	},
 	{
 		id: 'cookies',
-		title: 'Cookies, stockage local et outils de mesure d’audience',
+		title: 'Cookies et stockage local',
 		blocs: [
 			{
-				statut: 'constate',
-				paragraphs: [`Constat établi à partir du code du site le ${dateVerification}. Il ne couvre pas les éléments que pourrait ajouter un hébergeur et devra être refait sur le site en ligne.`],
-				fields: [
-					{ label: 'Cookies', value: 'Aucun cookie déposé par le code du site.' },
-					{ label: 'Stockage local du navigateur', value: 'Uniquement sur la page de la roue (/roue/) : le résultat du tirage est enregistré dans le navigateur (localStorage) pour n’autoriser qu’un seul tour. Il ne quitte pas l’appareil et n’est transmis à personne. Aucun autre stockage n’est utilisé.' },
-					{ label: 'Mesure d’audience', value: 'Aucun outil présent.' },
-					{ label: 'Contenus tiers intégrés', value: 'Aucune vidéo, carte, police ou script chargés depuis un service tiers.' },
-					{ label: 'JavaScript', value: 'Des scripts d’interface : menu mobile, apparitions au défilement, filtres des réalisations, simulateurs et aide à la saisie du formulaire. Ils n’enregistrent aucune donnée dans le navigateur.' },
+				paragraphs: [
+					'Le site ne dépose aucun cookie et n’utilise aucun outil de mesure d’audience. Les polices de caractères sont hébergées sur le site lui-même ; aucune vidéo, carte ou script n’est chargé depuis un service tiers. Les liens vers d’autres sites (sources citées, crédits photo) ne s’ouvrent que si vous cliquez dessus ; la politique de ces sites s’applique alors.',
 				],
 			},
 			{
-				statut: 'aConfirmer',
-				paragraphs: ['Aucun traceur n’étant identifié à ce stade, le site n’affiche pas de bannière de consentement. Si un cookie ou un traceur est ajouté, cette rubrique sera mise à jour et le besoin d’un consentement préalable sera examiné avant son activation.'],
-				fields: [{ label: 'Cookies éventuels liés à l’hébergement' }],
+				heading: 'Jeu de la roue',
+				paragraphs: [
+					'La page /roue/ héberge un jeu organisé par un restaurant client de WH Studio, accessible par QR code. Pour limiter le jeu à un tour par appareil, le résultat du tirage (force et angle de rotation de la roue) est enregistré dans le stockage local de votre navigateur.',
+					'Ce stockage ne contient aucune donnée personnelle et n’est transmis ni à WH Studio, ni au restaurant, ni à un tiers. Il reste sur votre appareil jusqu’à ce que vous effaciez les données du site dans votre navigateur. Les lots et leurs conditions relèvent du restaurant.',
+				],
 			},
 		],
 	},
 	{
 		id: 'modifications',
-		title: 'Modifications de la politique et date de mise à jour',
+		title: 'Mise à jour de cette politique',
 		blocs: [
 			{
-				paragraphs: ['Cette politique sera adaptée lorsque le site, ses prestataires ou les traitements évolueront, notamment avant l’activation d’un formulaire, d’une réservation d’appel ou d’un outil de mesure d’audience.'],
-				fields: [
-					{ label: 'Dernière vérification du code', value: dateVerification },
-					{ label: 'Date de dernière mise à jour publiée' },
-				],
+				paragraphs: ['Cette politique est mise à jour lorsque nos services, nos prestataires ou nos traitements évoluent. La version publiée sur cette page est la seule en vigueur.'],
+				fields: [{ label: 'Dernière mise à jour', value: dateMiseAJour }],
 			},
 		],
 	},
@@ -335,34 +301,20 @@ const rubriques: Rubrique[] = [
 
 <LegalLayout title={title} description={description} heading="Politique de confidentialité" path="/politique-de-confidentialite/">
 	<Fragment slot="intro">
-		Ce document de travail sera complété et vérifié avant la mise en ligne publique du site ; il ne constitue ni un avis juridique, ni une garantie de conformité.
+		Comment {site.name} traite vos données personnelles : ce qui est collecté, pourquoi, par qui, combien de temps, et comment exercer vos droits.
 	</Fragment>
 
-	<div class="mt-12 grid gap-10 md:mt-16 lg:grid-cols-12 lg:gap-x-8">
-		<nav aria-labelledby="sommaire-titre" class="lg:col-span-7">
-			<h2 id="sommaire-titre" class="t-h3">Sommaire</h2>
-			<ol class="mt-4">
-				{rubriques.map(({ id, title }, index) => (
-					<li class="flex gap-2">
-						<span aria-hidden="true" class="w-7 shrink-0 py-2 text-sm leading-6 text-ink-mute">{index + 1}.</span>
-						<a class="nav-link py-2 text-sm leading-6" href={`#${id}`}>{title}</a>
-					</li>
-				))}
-			</ol>
-		</nav>
-
-		<div class="lg:col-span-5">
-			<h2 class="t-h3">Lire les statuts</h2>
-			<ul class="mt-6 space-y-5">
-				{Object.values(statuts).map(({ label, definition, classes }) => (
-					<li>
-						<span class:list={['inline-block rounded border px-2 py-0.5 text-sm', classes]}>{label}</span>
-						<p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{definition}</p>
-					</li>
-				))}
-			</ul>
-		</div>
-	</div>
+	<nav aria-labelledby="sommaire-titre" class="mt-12 md:mt-16">
+		<h2 id="sommaire-titre" class="t-h3">Sommaire</h2>
+		<ol class="mt-4 sm:columns-2 sm:gap-x-8">
+			{rubriques.map(({ id, title }, index) => (
+				<li class="flex gap-2 break-inside-avoid">
+					<span aria-hidden="true" class="w-7 shrink-0 py-2 text-sm leading-6 text-ink-mute">{index + 1}.</span>
+					<a class="nav-link py-2 text-sm leading-6" href={`#${id}`}>{title}</a>
+				</li>
+			))}
+		</ol>
+	</nav>
 
 	<div class="mt-14 md:mt-20">
 		{rubriques.map(({ id, title, blocs }, index) => (
@@ -370,32 +322,25 @@ const rubriques: Rubrique[] = [
 				<h2 class="t-h3 lg:col-span-4">{index + 1}. {title}</h2>
 
 				<div class="mt-6 max-w-3xl space-y-8 lg:col-span-8 lg:mt-0">
-					{blocs.map(({ statut, heading, paragraphs, items, fields }) => (
+					{blocs.map(({ heading, paragraphs, items, fields }) => (
 						<div>
-							{statut && (
-								<p class="mb-3"><span class:list={['inline-block rounded border px-2 py-0.5 text-sm', statuts[statut].classes]}>{statuts[statut].label}</span></p>
-							)}
 							{heading && <h3 class="mb-3 font-medium">{heading}</h3>}
+
+							{items && (
+								<ul class="mb-4 list-disc space-y-1.5 pl-5 leading-relaxed text-ink-soft marker:text-accent last:mb-0">
+									{items.map((item) => <li>{item}</li>)}
+								</ul>
+							)}
 
 							{paragraphs?.map((paragraph) => (
 								<p class="mb-4 leading-relaxed text-ink-soft last:mb-0">{paragraph}</p>
 							))}
 
-							{items && (
-								<ul class="mt-4 list-disc space-y-1.5 pl-5 leading-relaxed text-ink-soft marker:text-accent">
-									{items.map((item) => <li>{item}</li>)}
-								</ul>
-							)}
-
-							{fields && <FieldList fields={fields} class={paragraphs && 'mt-6'} />}
+							{fields && <FieldList fields={fields} class={(paragraphs || items) && 'mt-6'} />}
 						</div>
 					))}
 				</div>
 			</section>
 		))}
 	</div>
-
-	<p class="mt-12 border-t border-ink pt-6">
-		<a class="link-arrow" href="/roue/">Tourner la roue</a>
-	</p>
 </LegalLayout>

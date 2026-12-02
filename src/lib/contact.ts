@@ -22,13 +22,12 @@ export type ContactValues = {
 	services: string[];
 	budget: string;
 	message: string;
-	privacy: boolean;
 };
 
 export type ContactField = keyof ContactValues;
 export type ContactErrors = Partial<Record<ContactField, string>>;
 
-export const emptyContact: ContactValues = { name: '', company: '', email: '', phone: '', services: [], budget: '', message: '', privacy: false };
+export const emptyContact: ContactValues = { name: '', company: '', email: '', phone: '', services: [], budget: '', message: '' };
 
 export const limits = { name: 100, company: 120, email: 254, phone: 30, message: 5000, messageMin: 20 };
 
@@ -47,7 +46,6 @@ export const validateContact = (data: FormData, now = Date.now()) => {
 		services: data.getAll('services').map(String).filter((value) => serviceLabels.has(value)),
 		budget: budgets.includes(text(data, 'budget')) ? text(data, 'budget') : '',
 		message: text(data, 'message').slice(0, limits.message),
-		privacy: data.get('privacy') === 'oui',
 	};
 
 	const errors: ContactErrors = {};
@@ -57,7 +55,6 @@ export const validateContact = (data: FormData, now = Date.now()) => {
 	if (values.phone && !PHONE.test(values.phone)) errors.phone = 'Vérifiez le numéro : chiffres, espaces et « + » uniquement.';
 	if (!values.services.length) errors.services = 'Choisissez au moins une prestation, ou « Autre ou je ne sais pas encore ».';
 	if (values.message.length < limits.messageMin) errors.message = `Décrivez votre projet en quelques phrases (${limits.messageMin} caractères minimum).`;
-	if (!values.privacy) errors.privacy = 'Cochez cette case pour confirmer avoir lu la politique de confidentialité.';
 
 	// Anti-spam : champ piège rempli (robot) ou envoi trop rapide après l'affichage.
 	const trap = text(data, 'website') !== '';

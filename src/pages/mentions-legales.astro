@@ -26,7 +26,6 @@ const rubriques: Rubrique[] = [
 	},
 	{
 		title: 'Identification de l’entreprise',
-		paragraphs: ['Le statut juridique et les informations d’immatriculation de WH Studio ne sont pas encore confirmés.'],
 		fields: [
 			{ label: 'Statut ou forme juridique', value: site.legalForm },
 			{ label: 'Numéro d’entreprise (BCE)', value: site.bce },
@@ -37,7 +36,6 @@ const rubriques: Rubrique[] = [
 	{
 		title: 'Coordonnées de contact',
 		fields: [
-			{ label: 'Adresse postale', value: address },
 			{ label: 'Adresse e-mail', value: site.email },
 			{ label: 'Téléphone', value: site.phone },
 		],
@@ -54,9 +52,9 @@ const rubriques: Rubrique[] = [
 		title: 'Propriété intellectuelle',
 		paragraphs: [
 			'Les textes, visuels et éléments graphiques de ce site sont protégés par le droit de la propriété intellectuelle. Leur reproduction ou leur réutilisation nécessite l’autorisation préalable du titulaire des droits, sous réserve des exceptions prévues par la loi.',
-			'Les éléments appartenant à des tiers restent la propriété de leurs titulaires respectifs.',
+			'Certaines photographies proviennent de banques d’images libres de droits (Unsplash) ; leur auteur est crédité sous chaque image. Ces éléments restent la propriété de leurs titulaires respectifs.',
 		],
-		fields: [{ label: 'Titulaire des droits' }],
+		fields: [{ label: 'Titulaire des droits', value: site.legalName }],
 	},
 	{
 		title: 'Responsabilité et informations publiées',
@@ -77,7 +75,7 @@ const rubriques: Rubrique[] = [
 
 <LegalLayout title={title} description={description} heading="Mentions légales" path="/mentions-legales/">
 	<Fragment slot="intro">
-		Les informations d’identification signalées « À compléter » seront renseignées avant la mise en ligne publique du site.
+		Ce site est édité par {site.legalName}, indépendant établi en Belgique, sous le nom commercial {site.name}.
 	</Fragment>
 
 	<div class="mt-14 md:mt-20">

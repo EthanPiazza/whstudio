@@ -1,5 +1,4 @@
 # Copiez ce fichier en .dev.vars pour tester le formulaire en local (npm run dev / npm run preview).
 # .dev.vars n'est jamais versionné. En production, utilisez `npx wrangler secret put <NOM>`.
-RESEND_API_KEY=
 CONTACT_TO_EMAIL=
 CONTACT_FROM_EMAIL=

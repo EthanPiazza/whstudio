@@ -49,13 +49,12 @@ La page `/realisations/<slug>/` est générée automatiquement. Publiez un proje
 ## Formulaire de contact
 
 La page `/contact/` est rendue par le serveur : validation côté client et côté serveur, champ piège, délai minimal de remplissage, limite de 5 envois par IP et par 10 minutes, contrôle d’origine (Astro).
-Les e-mails partent via l’API Resend. En local, copiez `.dev.vars.example` en `.dev.vars` ; en production, enregistrez-les comme secrets Cloudflare (voir `DEPLOYMENT.md`) :
+Les e-mails partent via Cloudflare Email Service (binding `EMAIL` dans `wrangler.jsonc`). En local, copiez `.dev.vars.example` en `.dev.vars` ; en production, enregistrez-les comme secrets Cloudflare (voir `DEPLOYMENT.md`) :
 
-- `RESEND_API_KEY`
 - `CONTACT_TO_EMAIL`
-- `CONTACT_FROM_EMAIL` (domaine vérifié dans Resend)
+- `CONTACT_FROM_EMAIL` (adresse `@whstudio.be`, domaine activé dans Email Service)
 
-Sans ces trois variables, le formulaire est visible mais désactivé, avec un message explicite. Aucun envoi n’est jamais simulé.
+Sans ces deux variables, le formulaire est visible mais désactivé, avec un message explicite. Aucun envoi n’est jamais simulé.
 Avant activation, complétez la rubrique « Formulaire » de la politique de confidentialité (prestataire, personnes ayant accès, durée de conservation).
 
 ## Déploiement

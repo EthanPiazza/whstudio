@@ -3,7 +3,7 @@
 Le site est un Worker Cloudflare nommé `wh-studio` :
 
 - toutes les pages sauf `/contact/` sont générées au build (HTML statique servi par Cloudflare, sans exécuter le Worker) ;
-- seule `/contact/` est rendue à la demande par le Worker, pour traiter le formulaire et envoyer l’e-mail via Resend.
+- seule `/contact/` est rendue à la demande par le Worker, pour traiter le formulaire et envoyer l’e-mail via Cloudflare Email Service (binding `EMAIL`).
 
 | Élément | Valeur |
 | --- | --- |
@@ -26,7 +26,7 @@ Choix techniques à connaître :
 
 - Un compte Cloudflare.
 - Node.js 22.12+ en local (`node -v`).
-- Un compte Resend avec le domaine d’envoi vérifié (voir § 5).
+- L’envoi d’e-mails Cloudflare activé sur `whstudio.be` (voir § 5).
 
 ```sh
 npm ci
@@ -48,15 +48,14 @@ npx wrangler whoami    # vérifie le compte connecté
 
 ## 3. Variables d’environnement et secrets
 
-Les trois variables sont déclarées dans `astro.config.mjs` (`astro:env`, contexte serveur, accès secret) et lues par `src/lib/mailer.ts` :
+Les deux variables sont déclarées dans `astro.config.mjs` (`astro:env`, contexte serveur, accès secret) et lues par `src/lib/mailer.ts` :
 
 | Nom | Contenu |
 | --- | --- |
-| `RESEND_API_KEY` | Clé API Resend (`re_…`), droit « Sending access » suffisant |
-| `CONTACT_TO_EMAIL` | Adresse qui reçoit les demandes |
-| `CONTACT_FROM_EMAIL` | Expéditeur sur le domaine vérifié, ex. `WH Studio <site@whstudio.be>` |
+| `CONTACT_TO_EMAIL` | Boîte qui reçoit les demandes : une adresse de destination **vérifiée** dans Cloudflare : `contact@whstudio.be` (messagerie OVHcloud) |
+| `CONTACT_FROM_EMAIL` | Adresse d’expédition sur le domaine activé, ex. `site@whstudio.be` (sans nom : « Site WH Studio » est ajouté par le code) |
 
-Tant qu’une des trois manque, le formulaire reste affiché mais désactivé, avec un message explicite. Elles sont lues **à l’exécution** : il n’est pas nécessaire de reconstruire le site après les avoir modifiées.
+Tant qu’une des deux manque (ou que le binding `EMAIL` est absent), le formulaire reste affiché mais désactivé, avec un message explicite. Elles sont lues **à l’exécution** : il n’est pas nécessaire de reconstruire le site après les avoir modifiées.
 
 ### En local
 
@@ -72,7 +71,6 @@ npm run dev
 Les valeurs ne figurent **jamais** dans `wrangler.jsonc` ni dans le dépôt. Enregistrez-les comme secrets du Worker (chaque commande demande la valeur de façon masquée) :
 
 ```sh
-npx wrangler secret put RESEND_API_KEY
 npx wrangler secret put CONTACT_TO_EMAIL
 npx wrangler secret put CONTACT_FROM_EMAIL
 npx wrangler secret list   # vérifie (les valeurs ne sont jamais affichées)
@@ -108,12 +106,15 @@ Tableau de bord Cloudflare → Workers & Pages → `wh-studio` → Settings → 
 
 Les secrets du § 3 ne sont pas des variables de build : ils restent définis sur le Worker. Chaque `git push` sur `main` déclenchera alors un déploiement.
 
-## 5. Resend (envoi des e-mails)
+## 5. Cloudflare Email Service (envoi des e-mails)
 
-1. Resend → Domains → ajoutez `whstudio.be` (ou un sous-domaine d’envoi, ex. `mail.whstudio.be`).
-2. Ajoutez dans la zone DNS les enregistrements fournis par Resend (DKIM, SPF / MX de retour), puis attendez la vérification.
-3. Créez une clé API, puis enregistrez-la avec `wrangler secret put RESEND_API_KEY`.
-4. `CONTACT_FROM_EMAIL` doit utiliser ce domaine vérifié.
+Le binding `send_email` nommé `EMAIL` est déclaré dans `wrangler.jsonc` : aucune clé API n’est nécessaire.
+
+1. Tableau de bord Cloudflare → Compute → Email Service → Email Sending → Onboard Domain → `whstudio.be`. Cloudflare ajoute les enregistrements DNS d’envoi (bounce, DKIM, DMARC si absent).
+2. Email Service → Email Routing → Destination Addresses : ajoutez `contact@whstudio.be` et validez-la via le lien reçu. Les enregistrements MX restent chez OVH : n’activez pas l’Email Routing sur le domaine.
+3. Enregistrez `contact@whstudio.be` dans `CONTACT_TO_EMAIL` et une adresse `@whstudio.be` dans `CONTACT_FROM_EMAIL`.
+
+L’envoi vers une adresse de destination vérifiée est gratuit, sur tous les forfaits.
 
 ## 6. Domaine `whstudio.be`
 
@@ -140,7 +141,7 @@ Si le domaine final change, mettez à jour `SITE_URL` dans `astro.config.mjs` pu
 Ces points ne relèvent pas de la technique mais de vos informations légales ; le site affiche « À compléter » tant qu’ils manquent (`src/config/site.ts`) :
 
 - **Hébergeur** (`site.host`) pour les mentions légales : désormais Cloudflare.
-- **Politique de confidentialité**, rubrique « Formulaire » : prestataires (Resend pour l’envoi, Cloudflare pour l’hébergement et les journaux du Worker), personnes ayant accès, durée de conservation.
+- **Politique de confidentialité**, rubrique « Formulaire » : prestataires (Cloudflare pour l’hébergement, l’envoi et les journaux du Worker, OVHcloud pour la messagerie), personnes ayant accès, durée de conservation.
 - Coordonnées, BCE et TVA de l’entreprise.
 
 ## Dépannage
@@ -148,7 +149,7 @@ Ces points ne relèvent pas de la technique mais de vos informations légales ; 
 | Symptôme | Cause probable |
 | --- | --- |
 | `/contact/` affiche la page 404 | `run_worker_first` absent de `wrangler.jsonc` |
-| Formulaire désactivé en production | Un des trois secrets manque (`npx wrangler secret list`) |
-| Message d’échec après l’envoi | Clé Resend invalide ou domaine d’expéditeur non vérifié : `npx wrangler tail` affiche `[contact] Resend a répondu 4xx` |
+| Formulaire désactivé en production | Un des deux secrets manque (`npx wrangler secret list`) |
+| Message d’échec après l’envoi | Domaine d’envoi non activé ou destinataire non vérifié : `npx wrangler tail` affiche `[contact] Envoi impossible (E_…)` avec le code Cloudflare |
 | 403 à l’envoi du formulaire | Contrôle d’origine d’Astro : le formulaire doit être envoyé depuis le même domaine |
 | Build en échec sur Cloudflare | Version de Node inférieure à 22.12 : définir `NODE_VERSION=22` |

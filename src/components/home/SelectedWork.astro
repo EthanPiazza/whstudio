@@ -1,14 +1,16 @@
 ---
 import { clientProjects, projects } from '../../data/projects';
 import ProjectCard from '../blocks/ProjectCard.astro';
+import Icon from '../ui/Icon.astro';
 
-const selection = (clientProjects.length ? clientProjects : projects).slice(0, 3);
 const hasClients = clientProjects.length > 0;
+const selection = hasClients ? clientProjects : projects;
+const title = hasClients ? 'Réalisations sélectionnées' : 'Démonstrations';
 ---
 
 <section class="shell pb-section" aria-labelledby="realisations-titre">
 	<div class="grid-12 gap-y-6">
-		<h2 id="realisations-titre" class="t-h2 col-span-4 md:col-span-8 lg:col-span-6">{hasClients ? 'Réalisations sélectionnées' : 'Démonstrations'}</h2>
+		<h2 id="realisations-titre" class="t-h2 col-span-4 md:col-span-8 lg:col-span-6">{title}</h2>
 		<p class="t-lead col-span-4 md:col-span-6 lg:col-span-5 lg:col-start-8">
 			{hasClients
 				? 'Une sélection de projets récents, en web, photo, vidéo et identité visuelle.'
@@ -16,18 +18,153 @@ const hasClients = clientProjects.length > 0;
 		</p>
 	</div>
 
-	<div class="grid-12 mt-14 gap-y-16 md:mt-20">
-		{selection.map((project, index) => (
-			<div class:list={[
-				'col-span-4',
-				index === 0 && 'md:col-span-8 lg:col-span-7',
-				index === 1 && 'md:col-span-5 lg:col-span-4 lg:col-start-9 lg:mt-40',
-				index === 2 && 'md:col-span-5 md:col-start-4 lg:col-span-5 lg:col-start-3',
-			]}>
-				<ProjectCard project={project} />
-			</div>
-		))}
-	</div>
+	<div class="slider mt-14 md:mt-20" data-slider>
+		<ul class="track" role="list" tabindex="0" aria-label={`${title} : faites défiler horizontalement`} data-track>
+			{selection.map((project) => (
+				<li class="slide">
+					<ProjectCard project={project} />
+				</li>
+			))}
+		</ul>
 
-	<a class="link-arrow mt-16" href="/realisations/">Voir toutes les réalisations</a>
+		<div class="mt-10 flex flex-wrap items-center justify-between gap-6">
+			<a class="link-arrow" href="/realisations/">Voir toutes les réalisations</a>
+			<div class="flex items-center gap-3" data-controls hidden>
+				<p class="t-label mr-3 tabular-nums" aria-hidden="true"><span data-current>01</span> / {String(selection.length).padStart(2, '0')}</p>
+				<button type="button" class="btn btn-secondary size-12 px-0" aria-label="Démonstration précédente" data-prev>
+					<Icon name="arrowLeft" />
+				</button>
+				<button type="button" class="btn btn-secondary size-12 px-0" aria-label="Démonstration suivante" data-next>
+					<Icon name="arrowRight" />
+				</button>
+			</div>
+		</div>
+	</div>
 </section>
+
+<style>
+	.track {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 85%;
+		gap: calc(var(--spacing) * 5);
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+
+	.track::-webkit-scrollbar {
+		display: none;
+	}
+
+	.track.is-dragging {
+		scroll-snap-type: none;
+		cursor: grabbing;
+		user-select: none;
+	}
+
+	.slide {
+		scroll-snap-align: start;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.track {
+			cursor: grab;
+		}
+	}
+
+	@media (min-width: 48rem) {
+		.track {
+			grid-auto-columns: calc((100% - calc(var(--spacing) * 8)) / 1.6);
+			gap: calc(var(--spacing) * 8);
+		}
+	}
+
+	@media (min-width: 64rem) {
+		.track {
+			grid-auto-columns: calc((100% - 2 * calc(var(--spacing) * 8)) / 2.4);
+		}
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.track {
+			scroll-behavior: smooth;
+		}
+	}
+</style>
+
+<script>
+	document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+		const track = slider.querySelector<HTMLElement>('[data-track]')!;
+		const controls = slider.querySelector<HTMLElement>('[data-controls]')!;
+		const prev = slider.querySelector<HTMLButtonElement>('[data-prev]')!;
+		const next = slider.querySelector<HTMLButtonElement>('[data-next]')!;
+		const current = slider.querySelector<HTMLElement>('[data-current]')!;
+		const slides = [...track.children] as HTMLElement[];
+
+		const step = () => slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
+
+		const update = () => {
+			const max = track.scrollWidth - track.clientWidth;
+			const scrollable = max > 1;
+			controls.hidden = !scrollable;
+			prev.disabled = track.scrollLeft <= 1;
+			next.disabled = track.scrollLeft >= max - 1;
+			const index = next.disabled ? slides.length - 1 : Math.round(track.scrollLeft / step());
+			current.textContent = String(index + 1).padStart(2, '0');
+		};
+
+		prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+		next.addEventListener('click', () => track.scrollBy({ left: step() }));
+		track.addEventListener('scroll', update, { passive: true });
+		new ResizeObserver(update).observe(track);
+
+		// Glisser à la souris ; le tactile et le trackpad utilisent le défilement natif.
+		let startX = 0;
+		let startScroll = 0;
+		let moved = false;
+
+		track.addEventListener('pointerdown', (event) => {
+			if (event.pointerType !== 'mouse' || event.button !== 0) return;
+			startX = event.clientX;
+			startScroll = track.scrollLeft;
+			moved = false;
+			track.setPointerCapture(event.pointerId);
+		});
+
+		track.addEventListener('pointermove', (event) => {
+			if (!track.hasPointerCapture(event.pointerId)) return;
+			const delta = event.clientX - startX;
+			if (!moved && Math.abs(delta) < 6) return;
+			moved = true;
+			track.classList.add('is-dragging');
+			track.style.scrollBehavior = 'auto';
+			track.scrollLeft = startScroll - delta;
+		});
+
+		const release = (event: PointerEvent) => {
+			if (!track.hasPointerCapture(event.pointerId)) return;
+			track.releasePointerCapture(event.pointerId);
+			if (!moved) return;
+			const target = track.scrollLeft;
+			track.classList.remove('is-dragging');
+			track.scrollLeft = target;
+			track.style.scrollBehavior = '';
+			const index = Math.round(target / step());
+			track.scrollTo({ left: index * step() });
+		};
+
+		track.addEventListener('pointerup', release);
+		track.addEventListener('pointercancel', release);
+		track.addEventListener('click', (event) => {
+			if (!moved) return;
+			event.preventDefault();
+			event.stopPropagation();
+			moved = false;
+		}, true);
+		track.addEventListener('dragstart', (event) => event.preventDefault());
+
+		update();
+	});
+</script>

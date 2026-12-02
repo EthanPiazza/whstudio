@@ -19,14 +19,14 @@ const alerts = {
 	invalid: `${errorCount} ${errorCount > 1 ? 'champs sont à corriger' : 'champ est à corriger'}. Vos informations ont été conservées.`,
 	'too-fast': 'Le formulaire a été envoyé trop rapidement. Vérifiez vos informations, puis envoyez-le à nouveau.',
 	'rate-limited': 'Trop d’envois successifs depuis votre connexion. Réessayez dans une dizaine de minutes.',
-	failed: 'Votre message n’a pas pu être envoyé à cause d’un problème technique. Vos informations ont été conservées : réessayez dans quelques instants.',
+	failed: 'Votre message n’a pas pu être envoyé à cause d’un problème technique. Vos informations ont été conservées : réessayez dans quelques instants.',
 };
 ---
 
 <form id="contact-form" method="post" action="/contact/" accept-charset="utf-8" novalidate={enabled}>
 	{!enabled && (
 		<Notice class="mb-10" icon="alert" title="Formulaire pas encore activé">
-			L’envoi des messages n’est pas encore relié à une boîte de réception : aucune demande ne peut être transmise pour le moment.
+			L’envoi des messages n’est pas encore relié à une boîte de réception : aucune demande ne peut être transmise pour le moment.
 		</Notice>
 	)}
 
@@ -111,13 +111,9 @@ const alerts = {
 		</div>
 		<input type="hidden" name="started" value={started} />
 
-		<div class="mt-8">
-			<label class="check items-start">
-				<input id="contact-privacy" type="checkbox" name="privacy" value="oui" required checked={values.privacy} aria-invalid={errors.privacy ? 'true' : undefined} aria-describedby={describe('privacy')} />
-				<span>J’ai lu la <a class="text-link" href="/politique-de-confidentialite/" target="_blank">politique de confidentialité<span class="sr-only"> (nouvel onglet)</span></a> et j’accepte que mes informations servent à répondre à ma demande.</span>
-			</label>
-			<p id="contact-privacy-error" class="error mt-2" hidden={!errors.privacy}>{errors.privacy}</p>
-		</div>
+		<p class="measure mt-8 text-sm leading-relaxed text-ink-soft">
+			Vos informations servent uniquement à répondre à votre demande et à préparer un éventuel devis. Pour savoir comment elles sont traitées et comment exercer vos droits, consultez notre <a class="text-link" href="/politique-de-confidentialite/" target="_blank">politique de confidentialité<span class="sr-only"> (nouvel onglet)</span></a>.
+		</p>
 
 		<div class="mt-12 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:gap-8">
 			<button type="submit" class="btn btn-primary btn-lg">
@@ -299,11 +295,10 @@ const alerts = {
 	if (form?.noValidate) {
 		const messages: Record<string, Partial<Record<keyof ValidityState, string>>> = {
 			name: { valueMissing: 'Indiquez votre nom et votre prénom.', tooShort: 'Indiquez votre nom et votre prénom.' },
-			email: { valueMissing: 'Indiquez votre adresse e-mail.', typeMismatch: 'Vérifiez l’adresse e-mail : elle doit ressembler à nom@domaine.be.' },
+			email: { valueMissing: 'Indiquez votre adresse e-mail.', typeMismatch: 'Vérifiez l’adresse e-mail : elle doit ressembler à nom@domaine.be.' },
 			message: { valueMissing: 'Décrivez votre projet en quelques phrases.', tooShort: 'Décrivez votre projet en quelques phrases (20 caractères minimum).' },
-			privacy: { valueMissing: 'Cochez cette case pour confirmer avoir lu la politique de confidentialité.' },
 		};
-		const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('#contact-name, #contact-email, #contact-message, #contact-privacy')];
+		const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('#contact-name, #contact-email, #contact-message')];
 		const services = form.querySelector<HTMLFieldSetElement>('#contact-services');
 		const serviceBoxes = [...form.querySelectorAll<HTMLInputElement>('input[name="services"]')];
 		const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -332,7 +327,7 @@ const alerts = {
 
 		const checkServices = () => {
 			const ok = serviceBoxes.some((box) => box.checked);
-			if (services) show(services, 'contact-services-error', ok ? undefined : 'Choisissez au moins une prestation, ou « Autre ou je ne sais pas encore ».');
+			if (services) show(services, 'contact-services-error', ok ? undefined : 'Choisissez au moins une prestation, ou « Autre ou je ne sais pas encore ».');
 			return ok;
 		};
 
